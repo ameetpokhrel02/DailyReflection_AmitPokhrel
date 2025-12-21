@@ -1,0 +1,242 @@
+@page "/"
+@using DailyReflection.ViewModels
+@inject HomeViewModel ViewModel
+
+<PageTitle>Home - Daily Reflection</PageTitle>
+
+@if (ViewModel.IsLoading)
+{
+    <div class="loading-container">
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+        <MudText Typo="Typo.h6" Class="mt-4">Loading dashboard...</MudText>
+    </div>
+}
+else if (ViewModel.HasError)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4">
+        <MudText Typo="Typo.h6">Error loading dashboard</MudText>
+        <MudText Typo="Typo.body2">@ViewModel.ErrorMessage</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => ViewModel.LoadDashboardCommand.ExecuteAsync(null))" Class="mt-2">
+            Retry
+        </MudButton>
+    </MudAlert>
+}
+else
+{
+    <div class="home-container">
+        <div class="hero-section">
+            <MudIcon Icon="@Icons.Material.Filled.MenuBook" Class="hero-icon" Color="Color.Primary" />
+            <h1 class="hero-title">Daily Reflection Journal</h1>
+            <p class="hero-subtitle">Capture your thoughts and feelings for today</p>
+            
+            @if (!ViewModel.HasEntryToday)
+            {
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary" 
+                           Size="Size.Large"
+                           Href="/today"
+                           StartIcon="@Icons.Material.Filled.Edit"
+                           Class="primary-action">
+                    WRITE TODAY'S ENTRY
+                </MudButton>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Success" Class="mt-4" Dense="true">
+                    ? You've written your entry for today!
+                </MudAlert>
+            }
+            
+            <!-- Statistics -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <MudIcon Icon="@Icons.Material.Filled.Article" Class="stat-icon" Color="Color.Primary" />
+                    <div class="stat-value">@ViewModel.TotalEntries</div>
+                    <div class="stat-label">Total Entries</div>
+                </div>
+                
+                <div class="stat-card">
+                    <MudIcon Icon="@Icons.Material.Filled.LocalFireDepartment" Class="stat-icon" Color="Color.Secondary" />
+                    <div class="stat-value">@ViewModel.CurrentStreak</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+        </div>
+
+        <MudGrid Class="mt-6">
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Class="feature-card" Elevation="2">
+                    <MudCardContent>
+                        <div class="feature-icon-wrapper">
+                            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Class="feature-icon" Color="Color.Primary" />
+                        </div>
+                        <MudText Typo="Typo.h6" Class="feature-title">Calendar View</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="feature-description">
+                            View all your entries in a calendar format
+                        </MudText>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Href="/calendar" Color="Color.Primary" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">
+                            GO TO CALENDAR
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Class="feature-card" Elevation="2">
+                    <MudCardContent>
+                        <div class="feature-icon-wrapper">
+                            <MudIcon Icon="@Icons.Material.Filled.Timeline" Class="feature-icon" Color="Color.Secondary" />
+                        </div>
+                        <MudText Typo="Typo.h6" Class="feature-title">Timeline</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="feature-description">
+                            Browse through your journal entries
+                        </MudText>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Href="/timeline" Color="Color.Secondary" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">
+                            VIEW TIMELINE
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Class="feature-card" Elevation="2">
+                    <MudCardContent>
+                        <div class="feature-icon-wrapper">
+                            <MudIcon Icon="@Icons.Material.Filled.Settings" Class="feature-icon" Color="Color.Tertiary" />
+                        </div>
+                        <MudText Typo="Typo.h6" Class="feature-title">Settings</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="feature-description">
+                            Customize your journal experience
+                        </MudText>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Href="/settings" Color="Color.Tertiary" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ArrowForward">
+                            OPEN SETTINGS
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        </MudGrid>
+    </div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await ViewModel.LoadDashboardCommand.ExecuteAsync(null);
+    }
+}
+
+<style>
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 50vh;
+    }
+    
+    .home-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .hero-section {
+        background: white;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 3rem;
+    }
+
+    .hero-icon {
+        font-size: 4rem !important;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.125rem;
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    .primary-action {
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .stats-row {
+        display: flex;
+        gap: 2rem;
+        justify-content: center;
+        margin-top: 3rem;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        min-width: 150px;
+    }
+    
+    .stat-icon {
+        font-size: 2.5rem !important;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-label {
+        font-size: 0.875rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .feature-card {
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+    }
+
+    .feature-icon-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .feature-icon {
+        font-size: 3rem !important;
+    }
+
+    .feature-title {
+        text-align: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .feature-description {
+        text-align: center;
+        min-height: 40px;
+    }
+</style>

@@ -1,0 +1,106 @@
+﻿@using DailyReflection.Data.Models
+
+<div class="@GetDayClass()" @onclick="HandleClick">
+    <span class="day-number">@Day.Day</span>
+    @if (HasEntry)
+    {
+        <div class="entry-indicator"></div>
+    }
+</div>
+
+@code {
+    [Parameter] public DateOnly Day { get; set; }
+    [Parameter] public Action OnClick { get; set; } = () => { };
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public bool HasEntry { get; set; }
+
+    private void HandleClick()
+    {
+        OnClick?.Invoke();
+    }
+
+    private string GetDayClass()
+    {
+        var classes = "calendar-day";
+
+        if (IsSelected)
+            classes += " selected";
+
+        if (HasEntry)
+            classes += " has-entry";
+
+        return classes;
+    }
+}
+
+<style>
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        background: white;
+        font-weight: 500;
+    }
+
+    .calendar-day:hover {
+        background-color: #f8f9fa;
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        border-color: #2563eb;
+    }
+
+    .calendar-day.selected {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        color: white;
+        border-color: #2563eb;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        transform: scale(1.05);
+    }
+
+    .calendar-day.has-entry {
+        border-color: #2563eb;
+        background-color: #eff6ff;
+        font-weight: 600;
+    }
+
+    .calendar-day.selected.has-entry {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    }
+
+    .day-number {
+        font-size: 1.1rem;
+        z-index: 1;
+    }
+
+    .entry-indicator {
+        position: absolute;
+        bottom: 8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #2563eb;
+    }
+
+    .calendar-day.selected .entry-indicator {
+        background-color: white;
+    }
+
+    @@media (max-width: 768px) {
+        .calendar-day {
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+
+        .day-number {
+            font-size: 1rem;
+        }
+    }
+</style>

@@ -1,0 +1,405 @@
+﻿@page "/calendar"
+@using DailyReflection.ViewModels
+@inject CalendarViewModel ViewModel
+
+@if (hasError)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4">
+        <MudText Typo="Typo.h6">An error occurred</MudText>
+        <MudText Typo="Typo.body2">@errorMessage</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RetryLoad" Class="mt-2">
+            Retry
+        </MudButton>
+    </MudAlert>
+}
+else if (isLoading)
+{
+    <div class="loading-container">
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+        <MudText Typo="Typo.h6" Class="mt-4">Loading calendar...</MudText>
+    </div>
+}
+else
+{
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" 
+                           Color="Color.Primary"
+                           OnClick="PreviousMonth" />
+            
+            <div class="month-display">
+                <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" />
+                    <MudText Typo="Typo.h5">@ViewModel.CurrentMonthYear</MudText>
+                </MudStack>
+            </div>
+            
+            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" 
+                           Color="Color.Primary"
+                           OnClick="NextMonth" />
+            
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Href="/today">
+                New Entry
+            </MudButton>
+        </div>
+
+        <div class="calendar-weekdays">
+            <div class="weekday">Sun</div>
+            <div class="weekday">Mon</div>
+            <div class="weekday">Tue</div>
+            <div class="weekday">Wed</div>
+            <div class="weekday">Thu</div>
+            <div class="weekday">Fri</div>
+            <div class="weekday">Sat</div>
+        </div>
+
+        <div class="calendar-grid">
+            @if (ViewModel.Days != null && ViewModel.Days.Any())
+            {
+                @foreach (var day in ViewModel.Days)
+                {
+                    var hasEntry = ViewModel.HasEntry(day);
+                    var isSelected = day == ViewModel.SelectedDate;
+                    var isToday = day == DateOnly.FromDateTime(DateTime.Today);
+                    var isFuture = day > DateOnly.FromDateTime(DateTime.Today);
+                    
+                    <div class="@GetDayClass(hasEntry, isSelected, isToday, isFuture)" 
+                         @onclick="() => SelectDay(day, isFuture)">
+                        <span class="day-number">@day.Day</span>
+                        @if (hasEntry)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Circle" Size="Size.Small" Class="entry-indicator" />
+                        }
+                        @if (isFuture)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Lock" Size="Size.Small" Class="future-lock" />
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        @if (selectedDayEntries.Any())
+        {
+            <MudPaper Class="entries-section pa-4 mt-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.Article" Class="mr-2" />
+                    Entries for @ViewModel.SelectedDate.ToString("MMMM dd, yyyy")
+                </MudText>
+                
+                @foreach (var entry in selectedDayEntries)
+                {
+                    <MudCard Class="entry-item mb-3">
+                        <MudCardContent>
+                            <MudStack Row Spacing="3">
+                                <MudIcon Icon="@Icons.Material.Filled.EditNote" Size="Size.Large" Color="Color.Primary" />
+                                <MudStack Spacing="1" Style="flex: 1;">
+                                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+                                        <MudText Typo="Typo.h6">@(entry.Title ?? "Untitled Entry")</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                            @entry.CreatedAt.ToString("h:mm tt")
+                                        </MudText>
+                                    </MudStack>
+                                    
+                                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                        @GetPreview(entry.Content)
+                                    </MudText>
+                                    
+                                    <MudStack Row Spacing="1" Class="mt-2">
+                                        <MudChip T="string" Size="Size.Small" Color="Color.Primary">@entry.PrimaryMood</MudChip>
+                                        @if (!string.IsNullOrEmpty(entry.Tags))
+                                        {
+                                            @foreach (var tag in entry.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                            {
+                                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@tag.Trim()</MudChip>
+                                            }
+                                        }
+                                    </MudStack>
+                                </MudStack>
+                            </MudStack>
+                        </MudCardContent>
+                    </MudCard>
+                }
+            </MudPaper>
+        }
+        else if (!string.IsNullOrEmpty(futureWarning))
+        {
+            <MudAlert Severity="Severity.Warning" Class="mt-4">
+                <MudText Typo="Typo.body1">@futureWarning</MudText>
+            </MudAlert>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    
+    private List<DailyReflection.Data.Models.JournalEntry> selectedDayEntries = new();
+    private bool isLoading = true;
+    private bool hasError = false;
+    private string errorMessage = string.Empty;
+    private string futureWarning = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCalendar();
+    }
+
+    private async Task LoadCalendar()
+    {
+        try
+        {
+            isLoading = true;
+            hasError = false;
+            StateHasChanged();
+            
+            System.Diagnostics.Debug.WriteLine("📅 Loading calendar...");
+            await ViewModel.LoadEntriesCommand.ExecuteAsync(null);
+            System.Diagnostics.Debug.WriteLine($"✅ Calendar loaded. Days: {ViewModel.Days?.Count}, Entries: {ViewModel.MonthEntries?.Count}");
+            
+            isLoading = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Calendar load error: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+            hasError = true;
+            errorMessage = $"Failed to load calendar: {ex.Message}";
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RetryLoad()
+    {
+        await LoadCalendar();
+    }
+
+    private async Task PreviousMonth()
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("⬅️ Previous month clicked");
+            await ViewModel.PreviousMonthCommand.ExecuteAsync(null);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Previous month error: {ex.Message}");
+            hasError = true;
+            errorMessage = $"Error navigating to previous month: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private async Task NextMonth()
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("➡️ Next month clicked");
+            await ViewModel.NextMonthCommand.ExecuteAsync(null);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Next month error: {ex.Message}");
+            hasError = true;
+            errorMessage = $"Error navigating to next month: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private void SelectDay(DateOnly date, bool isFuture)
+    {
+        try
+        {
+            futureWarning = string.Empty;
+            
+            if (isFuture)
+            {
+                System.Diagnostics.Debug.WriteLine($"🔒 Future date clicked: {date} - Access denied");
+                futureWarning = $"You cannot create entries for future dates. Please select today ({DateTime.Today:MMMM dd, yyyy}) or a past date.";
+                selectedDayEntries.Clear();
+                StateHasChanged();
+                return;
+            }
+            
+            System.Diagnostics.Debug.WriteLine($"📅 Day selected: {date}");
+            ViewModel.SelectDayCommand.Execute(date);
+            selectedDayEntries = ViewModel.MonthEntries.Where(e => e.Date == date).ToList();
+            System.Diagnostics.Debug.WriteLine($"✅ Found {selectedDayEntries.Count} entries for {date}");
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Select day error: {ex.Message}");
+        }
+    }
+
+    private string GetDayClass(bool hasEntry, bool isSelected, bool isToday, bool isFuture)
+    {
+        var classes = "calendar-day";
+        if (isFuture) classes += " future-day";
+        if (hasEntry) classes += " has-entry";
+        if (isSelected) classes += " selected";
+        if (isToday) classes += " today";
+        return classes;
+    }
+
+    private string GetPreview(string content)
+    {
+        if (string.IsNullOrEmpty(content)) return "";
+        return content.Length > 100 ? content.Substring(0, 100) + "..." : content;
+    }
+}
+
+<style>
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 50vh;
+    }
+    
+    .calendar-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .calendar-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .month-display {
+        flex: 1;
+        text-align: center;
+    }
+
+    .calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        padding: 0 0.25rem;
+    }
+
+    .weekday {
+        text-align: center;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #666;
+        padding: 0.375rem;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.5rem;
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+        position: relative;
+        min-height: 60px;
+        max-height: 80px;
+    }
+
+    .calendar-day:hover {
+        background: #f8f8f8;
+        border-color: #333;
+        transform: translateY(-2px);
+    }
+
+    .calendar-day.today {
+        border-color: #5b7ce8;
+        background: #f0f4ff;
+        font-weight: 600;
+    }
+
+    .calendar-day.has-entry {
+        background: #fafafa;
+        border-color: #1a1a1a;
+    }
+
+    .calendar-day.selected {
+        background: #1a1a1a;
+        color: white;
+        border-color: #1a1a1a;
+    }
+
+    /* Future date styling - disabled */
+    .calendar-day.future-day {
+        background: #f5f5f5;
+        color: #ccc;
+        border-color: #e5e5e5;
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .calendar-day.future-day:hover {
+        background: #f5f5f5;
+        border-color: #e5e5e5;
+        transform: none;
+    }
+
+    .future-lock {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        font-size: 10px !important;
+        color: #999;
+    }
+
+    .day-number {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .entry-indicator {
+        position: absolute;
+        bottom: 4px;
+        font-size: 8px !important;
+    }
+
+    .calendar-day.selected .entry-indicator {
+        color: white;
+    }
+
+    .entries-section {
+        margin-top: 2rem;
+    }
+
+    .entry-item {
+        transition: all 0.2s;
+    }
+
+    .entry-item:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+</style>

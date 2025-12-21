@@ -1,0 +1,465 @@
+﻿@page "/settings"
+@using DailyReflection.Services
+@inject IAuthenticationService AuthService
+@inject NavigationManager Navigation
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <MudText Typo="Typo.h4" Class="mb-4">
+        <MudIcon Icon="@Icons.Material.Filled.Settings" Class="mr-2" />
+        Settings
+    </MudText>
+
+    <MudGrid>
+        <!-- Security Settings -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Lock" Class="mr-2" />
+                    Security
+                </MudText>
+
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.VpnKey"
+                           OnClick="OpenChangePinDialog"
+                           FullWidth="true"
+                           Class="mb-3">
+                    Change PIN
+                </MudButton>
+
+                <MudButton Variant="Variant.Outlined" 
+                           Color="Color.Error"
+                           StartIcon="@Icons.Material.Filled.PersonRemove"
+                           OnClick="OpenResetCredentialsDialog"
+                           FullWidth="true"
+                           Class="mb-3">
+                    Reset PIN (Logout & Clear Credentials)
+                </MudButton>
+
+                <MudSwitch @bind-Value="autoLock" 
+                           Color="Color.Primary"
+                           Label="Auto-lock after inactivity"
+                           Class="mb-3" />
+
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    Your PIN protects your journal entries
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Appearance Settings -->
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Palette" Class="mr-2" />
+                    Appearance
+                </MudText>
+
+                <MudSelect @bind-Value="theme" 
+                           Label="Theme" 
+                           Variant="Variant.Outlined"
+                           Class="mb-3">
+                    <MudSelectItem Value="@("light")">Light</MudSelectItem>
+                    <MudSelectItem Value="@("dark")">Dark</MudSelectItem>
+                    <MudSelectItem Value="@("auto")">Auto</MudSelectItem>
+                </MudSelect>
+
+                <MudSelect @bind-Value="fontSize" 
+                           Label="Font Size" 
+                           Variant="Variant.Outlined"
+                           Class="mb-3">
+                    <MudSelectItem Value="@("small")">Small</MudSelectItem>
+                    <MudSelectItem Value="@("medium")">Medium</MudSelectItem>
+                    <MudSelectItem Value="@("large")">Large</MudSelectItem>
+                </MudSelect>
+
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    Theme changes coming in Milestone 2
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Data Management -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Storage" Class="mr-2" />
+                    Data Management
+                </MudText>
+
+                <MudStack Row Spacing="3" Class="mb-3">
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Download"
+                               OnClick="ExportData">
+                        Export as PDF
+                    </MudButton>
+
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Secondary"
+                               StartIcon="@Icons.Material.Filled.Backup"
+                               OnClick="BackupData">
+                        Backup Data
+                    </MudButton>
+
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Error"
+                               StartIcon="@Icons.Material.Filled.DeleteForever"
+                               OnClick="DeleteAllData">
+                        Delete All Data
+                    </MudButton>
+                </MudStack>
+
+                <MudAlert Severity="Severity.Warning" Dense="true">
+                    Data management features coming in Milestone 3
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Search & Filters -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Tune" Class="mr-2" />
+                    Search & Filter Preferences
+                </MudText>
+
+                <MudStack Spacing="3">
+                    <MudSwitch @bind-Value="enableAdvancedSearch" 
+                               Color="Color.Primary"
+                               Label="Enable Advanced Search" />
+                    
+                    <MudSwitch @bind-Value="showMoodFilters" 
+                               Color="Color.Primary"
+                               Label="Show Mood Filters by Default" />
+                </MudStack>
+
+                <MudAlert Severity="Severity.Info" Dense="true" Class="mt-3">
+                    Search functionality coming in Milestone 2
+                </MudAlert>
+            </MudPaper>
+        </MudItem>
+
+        <!-- About -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-3">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Class="mr-2" />
+                    About
+                </MudText>
+
+                <MudText Typo="Typo.body2" Class="mb-2">
+                    <strong>Daily Reflection Journal</strong>
+                </MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Version 1.0.0<br/>
+                    CS6004NT - Application Development<br/>
+                    Built with .NET 10 MAUI Blazor Hybrid<br/>
+                    <br/>
+                    <strong>Features Implemented (Milestone 1):</strong><br/>
+                    ✅ PIN Authentication with BCrypt<br/>
+                    ✅ Daily Journal Entry Creation<br/>
+                    ✅ Markdown Editor with Live Preview<br/>
+                    ✅ Mood Tracking System<br/>
+                    ✅ SQLite Local Storage<br/>
+                    ✅ Calendar View<br/>
+                    ✅ Timeline View<br/>
+                    ✅ Top Navigation Bar<br/>
+                    ✅ Change PIN Feature<br/>
+                    ✅ Reset Credentials Feature<br/>
+                    <br/>
+                    <strong>Coming in Milestone 2:</strong><br/>
+                    ⏳ Search Functionality (Title & Content)<br/>
+                    ⏳ Advanced Filters (Mood, Tags, Date Range)<br/>
+                    ⏳ Theme Toggle Implementation<br/>
+                    <br/>
+                    <strong>Coming in Milestone 3:</strong><br/>
+                    ⏳ Analytics Dashboard<br/>
+                    ⏳ PDF Export<br/>
+                    ⏳ Data Backup/Restore
+                </MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+<!-- Change PIN Dialog -->
+<MudDialog @bind-Visible="showChangePinDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.VpnKey" Class="mr-2" />
+            Change PIN
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudTextField @bind-Value="oldPin" 
+                      Label="Current PIN"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      MaxLength="4"
+                      Class="mb-3" />
+        
+        <MudTextField @bind-Value="newPin" 
+                      Label="New PIN (4 digits)"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      MaxLength="4"
+                      Class="mb-3" />
+        
+        <MudTextField @bind-Value="confirmNewPin" 
+                      Label="Confirm New PIN"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      MaxLength="4" />
+
+        @if (!string.IsNullOrEmpty(changePinError))
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@changePinError</MudAlert>
+        }
+
+        @if (!string.IsNullOrEmpty(changePinSuccess))
+        {
+            <MudAlert Severity="Severity.Success" Class="mt-3">@changePinSuccess</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CancelChangePin">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="ConfirmChangePin" Disabled="@isChangingPin">
+            @if (isChangingPin)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Change PIN</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+<!-- Reset Credentials Dialog -->
+<MudDialog @bind-Visible="showResetDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Warning" Color="Color.Error" Class="mr-2" />
+            Reset Credentials
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudAlert Severity="Severity.Warning" Class="mb-3">
+            <strong>Warning:</strong> This will delete your PIN and log you out. 
+            You'll need to set up a new PIN when you log back in.
+        </MudAlert>
+        
+        <MudText Typo="Typo.body1" Class="mb-3">
+            Your journal entries will NOT be deleted, only your login credentials.
+        </MudText>
+
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            Type <strong>RESET</strong> to confirm:
+        </MudText>
+        
+        <MudTextField @bind-Value="confirmationText" 
+                      Label="Type RESET to confirm"
+                      Variant="Variant.Outlined"
+                      Class="mt-2" />
+
+        @if (!string.IsNullOrEmpty(resetError))
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@resetError</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CancelReset">Cancel</MudButton>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="ConfirmReset" Disabled="@(confirmationText != "RESET" || isResetting)">
+            @if (isResetting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Reset Credentials</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private bool autoLock = false;
+    private string theme = "light";
+    private string fontSize = "medium";
+    private bool enableAdvancedSearch = true;
+    private bool showMoodFilters = true;
+
+    // Change PIN dialog
+    private bool showChangePinDialog = false;
+    private string oldPin = string.Empty;
+    private string newPin = string.Empty;
+    private string confirmNewPin = string.Empty;
+    private string changePinError = string.Empty;
+    private string changePinSuccess = string.Empty;
+    private bool isChangingPin = false;
+
+    // Reset credentials dialog
+    private bool showResetDialog = false;
+    private string confirmationText = string.Empty;
+    private string resetError = string.Empty;
+    private bool isResetting = false;
+
+    private DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    private void OpenChangePinDialog()
+    {
+        showChangePinDialog = true;
+        oldPin = string.Empty;
+        newPin = string.Empty;
+        confirmNewPin = string.Empty;
+        changePinError = string.Empty;
+        changePinSuccess = string.Empty;
+    }
+
+    private void CancelChangePin()
+    {
+        showChangePinDialog = false;
+        oldPin = string.Empty;
+        newPin = string.Empty;
+        confirmNewPin = string.Empty;
+        changePinError = string.Empty;
+        changePinSuccess = string.Empty;
+    }
+
+    private async Task ConfirmChangePin()
+    {
+        changePinError = string.Empty;
+        changePinSuccess = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(oldPin) || oldPin.Length != 4)
+        {
+            changePinError = "Current PIN must be 4 digits";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newPin) || newPin.Length != 4)
+        {
+            changePinError = "New PIN must be 4 digits";
+            return;
+        }
+
+        if (!newPin.All(char.IsDigit))
+        {
+            changePinError = "PIN must contain only numbers";
+            return;
+        }
+
+        if (newPin != confirmNewPin)
+        {
+            changePinError = "New PINs do not match";
+            return;
+        }
+
+        if (oldPin == newPin)
+        {
+            changePinError = "New PIN must be different from current PIN";
+            return;
+        }
+
+        isChangingPin = true;
+        StateHasChanged();
+
+        try
+        {
+            bool success = await AuthService.ChangePinAsync(oldPin, newPin);
+            
+            if (success)
+            {
+                changePinSuccess = "PIN changed successfully!";
+                await Task.Delay(1500);
+                showChangePinDialog = false;
+                oldPin = string.Empty;
+                newPin = string.Empty;
+                confirmNewPin = string.Empty;
+            }
+            else
+            {
+                changePinError = "Failed to change PIN. Please check your current PIN.";
+            }
+        }
+        catch (Exception ex)
+        {
+            changePinError = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isChangingPin = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OpenResetCredentialsDialog()
+    {
+        showResetDialog = true;
+        confirmationText = string.Empty;
+        resetError = string.Empty;
+    }
+
+    private void CancelReset()
+    {
+        showResetDialog = false;
+        confirmationText = string.Empty;
+        resetError = string.Empty;
+    }
+
+    private async Task ConfirmReset()
+    {
+        if (confirmationText != "RESET")
+        {
+            resetError = "Please type RESET to confirm";
+            return;
+        }
+
+        isResetting = true;
+        StateHasChanged();
+
+        try
+        {
+            bool success = await AuthService.DeleteUserCredentialsAsync();
+            
+            if (success)
+            {
+                System.Diagnostics.Debug.WriteLine("🔄 Credentials reset, redirecting to login...");
+                Navigation.NavigateTo("/login", forceLoad: true);
+            }
+            else
+            {
+                resetError = "Failed to reset credentials. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            resetError = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isResetting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExportData()
+    {
+        // TODO: Implement PDF export in Milestone 3
+        await Task.CompletedTask;
+    }
+
+    private async Task BackupData()
+    {
+        // TODO: Implement data backup in Milestone 3
+        await Task.CompletedTask;
+    }
+
+    private async Task DeleteAllData()
+    {
+        // TODO: Implement data deletion with confirmation in Milestone 3
+        await Task.CompletedTask;
+    }
+}

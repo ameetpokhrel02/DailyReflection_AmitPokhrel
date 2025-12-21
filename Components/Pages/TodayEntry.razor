@@ -1,0 +1,370 @@
+﻿@page "/today"
+@using DailyReflection.Services
+@using DailyReflection.Data.Models
+@inject IJournalEntryService JournalService
+@inject NavigationManager Navigation
+
+@if (hasError)
+{
+    <MudAlert Severity="Severity.Error" Class="ma-4">
+        <MudText Typo="Typo.h6">An error occurred</MudText>
+        <MudText Typo="Typo.body2">@errorMessage</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RetryLoad" Class="mt-2">
+            Retry
+        </MudButton>
+    </MudAlert>
+}
+else if (isLoading)
+{
+    <div class="loading-container">
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+        <MudText Typo="Typo.h6" Class="mt-4">Loading entry...</MudText>
+    </div>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large">
+        <MudPaper Class="pa-6" Elevation="2" Style="border-radius: 16px;">
+            
+            <MudStack Spacing="4">
+                <div style="text-align: center;">
+                    <MudIcon Icon="@Icons.Material.Filled.Edit" 
+                             Style="font-size: 48px; color: var(--accent-color, #2563eb);" />
+                    <MudText Typo="Typo.h4" Class="mt-2">Today's Entry</MudText>
+                    <MudText Typo="Typo.body1" Color="Color.Secondary">
+                        @DateTime.Today.ToString("dddd, MMMM dd, yyyy")
+                    </MudText>
+                </div>
+
+                <MudDivider />
+
+                @if (hasExistingEntry)
+                {
+                    <MudAlert Severity="Severity.Info" Icon="@Icons.Material.Filled.Info">
+                        You already have an entry for today. You can edit it below.
+                    </MudAlert>
+                }
+
+                <MudTextField @bind-Value="title" 
+                              Label="Title (optional)"
+                              Variant="Variant.Outlined"
+                              Placeholder="Enter a title for your entry..."
+                              HelperText="Give your entry a memorable title" />
+
+                <MudSelect @bind-Value="primaryMood" 
+                           Label="Primary Mood (required)"
+                           Variant="Variant.Outlined"
+                           AnchorOrigin="Origin.BottomCenter"
+                           HelperText="How are you feeling today?">
+                    <MudSelectItem Value="@("Happy")">😊 Happy</MudSelectItem>
+                    <MudSelectItem Value="@("Sad")">😢 Sad</MudSelectItem>
+                    <MudSelectItem Value="@("Anxious")">😰 Anxious</MudSelectItem>
+                    <MudSelectItem Value="@("Calm")">😌 Calm</MudSelectItem>
+                    <MudSelectItem Value="@("Excited")">🤩 Excited</MudSelectItem>
+                    <MudSelectItem Value="@("Angry")">😠 Angry</MudSelectItem>
+                    <MudSelectItem Value="@("Grateful")">🙏 Grateful</MudSelectItem>
+                    <MudSelectItem Value="@("Tired")">😴 Tired</MudSelectItem>
+                    <MudSelectItem Value="@("Neutral")">😐 Neutral</MudSelectItem>
+                    <MudSelectItem Value="@("Energetic")">⚡ Energetic</MudSelectItem>
+                    <MudSelectItem Value="@("Stressed")">😓 Stressed</MudSelectItem>
+                    <MudSelectItem Value="@("Peaceful")">☮️ Peaceful</MudSelectItem>
+                </MudSelect>
+
+                <MudStack Row Spacing="2">
+                    <MudSelect @bind-Value="secondaryMood1" 
+                               Label="Secondary Mood 1 (optional)"
+                               Variant="Variant.Outlined"
+                               Clearable="true">
+                        <MudSelectItem Value="@("Happy")">😊 Happy</MudSelectItem>
+                        <MudSelectItem Value="@("Sad")">😢 Sad</MudSelectItem>
+                        <MudSelectItem Value="@("Anxious")">😰 Anxious</MudSelectItem>
+                        <MudSelectItem Value="@("Calm")">😌 Calm</MudSelectItem>
+                        <MudSelectItem Value="@("Excited")">🤩 Excited</MudSelectItem>
+                        <MudSelectItem Value="@("Angry")">😠 Angry</MudSelectItem>
+                        <MudSelectItem Value="@("Grateful")">🙏 Grateful</MudSelectItem>
+                        <MudSelectItem Value="@("Tired")">😴 Tired</MudSelectItem>
+                    </MudSelect>
+
+                    <MudSelect @bind-Value="secondaryMood2" 
+                               Label="Secondary Mood 2 (optional)"
+                               Variant="Variant.Outlined"
+                               Clearable="true">
+                        <MudSelectItem Value="@("Happy")">😊 Happy</MudSelectItem>
+                        <MudSelectItem Value="@("Sad")">😢 Sad</MudSelectItem>
+                        <MudSelectItem Value="@("Anxious")">😰 Anxious</MudSelectItem>
+                        <MudSelectItem Value="@("Calm")">😌 Calm</MudSelectItem>
+                        <MudSelectItem Value="@("Excited")">🤩 Excited</MudSelectItem>
+                        <MudSelectItem Value="@("Angry")">😠 Angry</MudSelectItem>
+                        <MudSelectItem Value="@("Grateful")">🙏 Grateful</MudSelectItem>
+                        <MudSelectItem Value="@("Tired")">😴 Tired</MudSelectItem>
+                    </MudSelect>
+                </MudStack>
+
+                <MudTextField @bind-Value="tags" 
+                              Label="Tags (optional)"
+                              Variant="Variant.Outlined"
+                              Placeholder="work, family, health..."
+                              HelperText="Comma-separated tags for easy filtering" />
+
+                <MudText Typo="Typo.h6">Write your thoughts (Markdown supported)</MudText>
+                
+                <MudTextField @bind-Value="content" 
+                              Label="Your thoughts..."
+                              Variant="Variant.Outlined"
+                              Lines="12"
+                              Placeholder="Start writing your thoughts here...&#10;&#10;You can use markdown formatting:&#10;**bold**, *italic*, # headings, etc."
+                              HelperText="@wordCountText" />
+
+                <MudExpansion Text="Live Preview" Icon="@Icons.Material.Filled.Preview">
+                    <MudPaper Class="pa-4" Elevation="0" Style="background-color: #f8f9fa; min-height: 200px;">
+                        @if (!string.IsNullOrWhiteSpace(content))
+                        {
+                            <div class="markdown-preview">
+                                @((MarkupString)RenderMarkdown(content))
+                            </div>
+                        }
+                        else
+                        {
+                            <MudText Color="Color.Secondary" Align="Align.Center">
+                                Preview will appear here...
+                            </MudText>
+                        }
+                    </MudPaper>
+                </MudExpansion>
+
+                @if (!string.IsNullOrEmpty(saveErrorMessage))
+                {
+                    <MudAlert Severity="Severity.Error">@saveErrorMessage</MudAlert>
+                }
+
+                @if (!string.IsNullOrEmpty(successMessage))
+                {
+                    <MudAlert Severity="Severity.Success">@successMessage</MudAlert>
+                }
+
+                <MudStack Row Justify="Justify.FlexEnd" Spacing="2">
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Default"
+                               OnClick="Cancel">
+                        Cancel
+                    </MudButton>
+                    
+                    <MudButton Variant="Variant.Filled" 
+                               Color="Color.Primary"
+                               OnClick="SaveEntry"
+                               Disabled="@isSaving"
+                               StartIcon="@Icons.Material.Filled.Save">
+                        @if (isSaving)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                        }
+                        else
+                        {
+                            @(hasExistingEntry ? "Update Entry" : "Save Entry")
+                        }
+                    </MudButton>
+                </MudStack>
+
+            </MudStack>
+
+        </MudPaper>
+    </MudContainer>
+}
+
+@code {
+    private string title = string.Empty;
+    private string content = string.Empty;
+    private string primaryMood = "Neutral";
+    private string? secondaryMood1;
+    private string? secondaryMood2;
+    private string tags = string.Empty;
+    private string errorMessage = string.Empty;
+    private string saveErrorMessage = string.Empty;
+    private string successMessage = string.Empty;
+    private bool hasExistingEntry = false;
+    private bool isSaving = false;
+    private bool isLoading = true;
+    private bool hasError = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEntry();
+    }
+
+    private async Task LoadEntry()
+    {
+        try
+        {
+            isLoading = true;
+            hasError = false;
+            StateHasChanged();
+            
+            System.Diagnostics.Debug.WriteLine("✏️ Loading today's entry...");
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var existingEntry = await JournalService.GetEntryAsync(today);
+
+            if (existingEntry != null)
+            {
+                System.Diagnostics.Debug.WriteLine("✅ Found existing entry for today");
+                hasExistingEntry = true;
+                title = existingEntry.Title ?? string.Empty;
+                content = existingEntry.Content;
+                primaryMood = existingEntry.PrimaryMood;
+                secondaryMood1 = existingEntry.SecondaryMood1;
+                secondaryMood2 = existingEntry.SecondaryMood2;
+                tags = existingEntry.Tags ?? string.Empty;
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("📝 No existing entry, ready for new entry");
+            }
+            
+            isLoading = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Error loading entry: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+            hasError = true;
+            errorMessage = $"Failed to load entry: {ex.Message}";
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task RetryLoad()
+    {
+        await LoadEntry();
+    }
+
+    private string GetWordCount()
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return "0";
+        
+        return content.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length.ToString();
+    }
+
+    private string RenderMarkdown(string markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown))
+            return string.Empty;
+
+        var html = markdown
+            .Replace("**", "<strong>", StringComparison.Ordinal)
+            .Replace("*", "<em>", StringComparison.Ordinal)
+            .Replace("\n", "<br/>", StringComparison.Ordinal);
+
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"^# (.+)$", "<h1>$1</h1>", System.Text.RegularExpressions.RegexOptions.Multiline);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"^## (.+)$", "<h2>$1</h2>", System.Text.RegularExpressions.RegexOptions.Multiline);
+        html = System.Text.RegularExpressions.Regex.Replace(html, @"^### (.+)$", "<h3>$1</h3>", System.Text.RegularExpressions.RegexOptions.Multiline);
+
+        return html;
+    }
+
+    private async Task SaveEntry()
+    {
+        saveErrorMessage = string.Empty;
+        successMessage = string.Empty;
+        isSaving = true;
+        StateHasChanged();
+
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("💾 Saving entry...");
+            
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                saveErrorMessage = "Content is required";
+                System.Diagnostics.Debug.WriteLine("❌ Save failed: Content is empty");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(primaryMood))
+            {
+                saveErrorMessage = "Primary mood is required";
+                System.Diagnostics.Debug.WriteLine("❌ Save failed: Primary mood is empty");
+                return;
+            }
+
+            var entry = new JournalEntry
+            {
+                Date = DateOnly.FromDateTime(DateTime.Today),
+                Title = title,
+                Content = content,
+                PrimaryMood = primaryMood,
+                SecondaryMood1 = secondaryMood1,
+                SecondaryMood2 = secondaryMood2,
+                Tags = tags
+            };
+
+            await JournalService.AddOrUpdateEntryAsync(entry);
+            successMessage = hasExistingEntry ? "Entry updated successfully!" : "Entry saved successfully!";
+            hasExistingEntry = true;
+            System.Diagnostics.Debug.WriteLine("✅ Entry saved successfully");
+            
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Error saving entry: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+            saveErrorMessage = $"Error saving entry: {ex.Message}";
+            StateHasChanged();
+        }
+        finally
+        {
+            isSaving = false;
+            StateHasChanged();
+        }
+    }
+
+    private void Cancel()
+    {
+        System.Diagnostics.Debug.WriteLine("🚫 Entry cancelled");
+        Navigation.NavigateTo("/");
+    }
+
+    private string wordCountText => $"{GetWordCount()} words";
+}
+
+<style>
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 50vh;
+    }
+    
+    .markdown-preview {
+        line-height: 1.8;
+    }
+
+    .markdown-preview h1 {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    .markdown-preview h2 {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 0.8rem;
+    }
+
+    .markdown-preview h3 {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 0.6rem;
+    }
+
+    .markdown-preview strong {
+        font-weight: 600;
+    }
+
+    .markdown-preview em {
+        font-style: italic;
+    }
+</style>

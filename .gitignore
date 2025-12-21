@@ -1,0 +1,39 @@
+# Build folders
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Rider IDE files
+.idea/
+
+# Mac specific
+.DS_Store
+
+# Windows specific
+Thumbs.db
+Desktop.ini
+
+# NuGet
+*.nupkg
+packages/
+*.snupkg
+
+# SQLite database (optional, local data)
+*.db3
+
+# Maui/Blazor specific
+*.db
+wwwroot/bin/
+wwwroot/obj/
+
+# Publish output
+publish/
+
+#docs
+/Docs/

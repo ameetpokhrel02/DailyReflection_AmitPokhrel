@@ -1,0 +1,265 @@
+﻿@inherits LayoutComponentBase
+@using DailyReflection.Services
+@inject IAuthenticationService AuthService
+@inject NavigationManager Navigation
+
+@if (isLoading)
+{
+    <div class="loading-screen">
+        <div class="loading-content">
+            <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+            <p>Loading...</p>
+        </div>
+    </div>
+}
+else if (currentUrl?.Contains("/login") == true)
+{
+    @Body
+}
+else if (AuthService.IsAuthenticated)
+{
+    <div class="app-layout">
+        <!-- Top Navbar -->
+        <nav class="top-navbar">
+            <div class="navbar-brand">
+                <MudIcon Icon="@Icons.Material.Filled.MenuBook" Class="brand-icon" />
+                <span class="brand-text">Daily Reflection</span>
+            </div>
+
+            <div class="navbar-links">
+                <NavLink href="/" class="nav-link" Match="NavLinkMatch.All">
+                    <MudIcon Icon="@Icons.Material.Filled.Home" Class="nav-icon" />
+                    <span>Home</span>
+                </NavLink>
+
+                <NavLink href="/today" class="nav-link">
+                    <MudIcon Icon="@Icons.Material.Filled.Edit" Class="nav-icon" />
+                    <span>Today's Entry</span>
+                </NavLink>
+
+                <NavLink href="/calendar" class="nav-link">
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Class="nav-icon" />
+                    <span>Calendar</span>
+                </NavLink>
+
+                <NavLink href="/timeline" class="nav-link">
+                    <MudIcon Icon="@Icons.Material.Filled.Timeline" Class="nav-icon" />
+                    <span>Timeline</span>
+                </NavLink>
+
+                <NavLink href="/settings" class="nav-link">
+                    <MudIcon Icon="@Icons.Material.Filled.Settings" Class="nav-icon" />
+                    <span>Settings</span>
+                </NavLink>
+            </div>
+
+            <div class="navbar-actions">
+                <MudIconButton Icon="@Icons.Material.Filled.Notifications" 
+                               Color="Color.Default" 
+                               Edge="Edge.End"
+                               Title="Notifications" />
+                <MudIconButton Icon="@Icons.Material.Filled.Logout" 
+                               Color="Color.Default" 
+                               OnClick="Logout"
+                               Title="Logout" />
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="content-wrapper">
+                @Body
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <Footer />
+    </div>
+}
+else
+{
+    <div class="loading-screen">
+        <p>Redirecting to login...</p>
+    </div>
+}
+
+@code {
+    private string? currentUrl;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(100);
+        currentUrl = Navigation.Uri;
+        Navigation.LocationChanged += OnLocationChanged;
+
+        if (!AuthService.IsAuthenticated && !currentUrl.Contains("/login"))
+        {
+            Navigation.NavigateTo("/login", false);
+        }
+
+        isLoading = false;
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        currentUrl = e.Location;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Logout()
+    {
+        AuthService.SetAuthenticated(false);
+        Navigation.NavigateTo("/login", false);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .app-layout {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: #fafafa;
+    }
+
+    .top-navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: white;
+        border-bottom: 2px solid #e0e0e0;
+        padding: 0 2rem;
+        height: 64px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+
+    .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .brand-icon {
+        font-size: 1.75rem;
+        color: #5b7ce8;
+    }
+
+    .navbar-links {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        color: #666;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 0.9375rem;
+        transition: all 0.2s;
+    }
+
+    .nav-link:hover {
+        background: #f5f5f5;
+        color: #1a1a1a;
+    }
+
+    .nav-link.active {
+        background: #1a1a1a;
+        color: white;
+    }
+
+    .nav-link.active .nav-icon {
+        color: white;
+    }
+
+    .nav-icon {
+        font-size: 1.25rem;
+    }
+
+    .navbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .main-content {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .content-wrapper {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .loading-screen {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: #fafafa;
+    }
+
+    .loading-content {
+        text-align: center;
+    }
+
+    .loading-content p {
+        margin-top: 1rem;
+        color: #666;
+        font-size: 1rem;
+    }
+</style>
+
+<style>
+    @@media (max-width: 768px) {
+        .top-navbar {
+            padding: 0 1rem;
+        }
+
+        .navbar-links {
+            gap: 0.25rem;
+        }
+
+        .nav-link span {
+            display: none;
+        }
+
+        .nav-link {
+            padding: 0.5rem;
+        }
+
+        .brand-text {
+            display: none;
+        }
+
+        .content-wrapper {
+            padding: 1rem;
+        }
+    }
+</style>
