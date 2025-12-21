@@ -55,29 +55,28 @@
                     Appearance
                 </MudText>
 
-                <MudSelect Value="@theme" 
+                <MudSelect @bind-Value="theme" 
                            Label="Theme" 
                            Variant="Variant.Outlined"
-                           Class="mb-3"
                            T="string"
-                           ValueChanged="OnThemeChanged">
-                    <MudSelectItem Value="@("light")">☀️ Light</MudSelectItem>
-                    <MudSelectItem Value="@("dark")">🌙 Dark</MudSelectItem>
-                    <MudSelectItem Value="@("auto")">🔄 Auto</MudSelectItem>
+                           Class="mb-3">
+                    <MudSelectItem T="string" Value="@("light")">☀️ Light</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("dark")">🌙 Dark</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("auto")">🔄 Auto</MudSelectItem>
                 </MudSelect>
 
                 <MudSelect @bind-Value="fontSize" 
                            Label="Font Size" 
                            Variant="Variant.Outlined"
-                           Class="mb-3"
-                           T="string">
-                    <MudSelectItem Value="@("small")">Small</MudSelectItem>
-                    <MudSelectItem Value="@("medium")">Medium</MudSelectItem>
-                    <MudSelectItem Value="@("large")">Large</MudSelectItem>
+                           T="string"
+                           Class="mb-3">
+                    <MudSelectItem T="string" Value="@("small")">Small</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("medium")">Medium</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("large")">Large</MudSelectItem>
                 </MudSelect>
 
                 <MudAlert Severity="Severity.Success" Dense="true">
-                    ✅ Theme toggle is now fully functional!
+                    ✅ Theme toggle is fully functional! Change theme and restart app to see changes.
                 </MudAlert>
             </MudPaper>
         </MudItem>
@@ -464,18 +463,5 @@
     {
         // TODO: Implement data deletion with confirmation in Milestone 3
         await Task.CompletedTask;
-    }
-
-    private void OnThemeChanged(string newTheme)
-    {
-        theme = newTheme;
-        
-        // Save to preferences
-        Preferences.Set("AppTheme", newTheme);
-        
-        System.Diagnostics.Debug.WriteLine($"🎨 Theme changed to: {newTheme}");
-        
-        // Force page reload to apply theme
-        Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
     }
 }

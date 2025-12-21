@@ -1,7 +1,7 @@
 @using MudBlazor
 @inject IServiceProvider ServiceProvider
 
-<MudThemeProvider @ref="_mudThemeProvider" Theme="@_theme" @bind-IsDarkMode="@_isDarkMode" />
+<MudThemeProvider @ref="_mudThemeProvider" Theme="@_customTheme" @bind-IsDarkMode="@_isDarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -28,7 +28,38 @@
 @code {
     private MudThemeProvider? _mudThemeProvider;
     private bool _isDarkMode;
-    private MudTheme _theme = new MudTheme();
+    
+    private MudTheme _customTheme = new MudTheme()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            Primary = "#5b7ce8",
+            Secondary = "#26c6da",
+            AppbarBackground = "#ffffff",
+            Background = "#fafafa",
+            Surface = "#ffffff",
+            DrawerBackground = "#ffffff",
+            DrawerText = "rgba(0,0,0, 0.7)",
+            TextPrimary = "#1a1a1a",
+            TextSecondary = "#666666",
+            Black = "#1a1a1a",
+            White = "#ffffff"
+        },
+        PaletteDark = new PaletteDark()
+        {
+            Primary = "#7b9cff",
+            Secondary = "#4dd0e1",
+            AppbarBackground = "#1a1a1a",
+            Background = "#121212",
+            Surface = "#1e1e1e",
+            DrawerBackground = "#1a1a1a",
+            DrawerText = "rgba(255,255,255, 0.7)",
+            TextPrimary = "#ffffff",
+            TextSecondary = "#b0b0b0",
+            Black = "#000000",
+            White = "#ffffff"
+        }
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -43,7 +74,6 @@
     {
         if (firstRender && _mudThemeProvider != null)
         {
-            // Watch system theme preferences
             await _mudThemeProvider.WatchSystemPreference(OnSystemPreferenceChanged);
             StateHasChanged();
         }
