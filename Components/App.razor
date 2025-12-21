@@ -1,6 +1,7 @@
 @using MudBlazor
+@inject IServiceProvider ServiceProvider
 
-<MudThemeProvider />
+<MudThemeProvider @ref="_mudThemeProvider" Theme="@_theme" @bind-IsDarkMode="@_isDarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -23,3 +24,34 @@
         </LayoutView>
     </NotFound>
 </Router>
+
+@code {
+    private MudThemeProvider? _mudThemeProvider;
+    private bool _isDarkMode;
+    private MudTheme _theme = new MudTheme();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load theme preference from storage
+        var savedTheme = Preferences.Get("AppTheme", "light");
+        _isDarkMode = savedTheme == "dark";
+        
+        System.Diagnostics.Debug.WriteLine($"?? Theme loaded: {savedTheme} (IsDarkMode: {_isDarkMode})");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _mudThemeProvider != null)
+        {
+            // Watch system theme preferences
+            await _mudThemeProvider.WatchSystemPreference(OnSystemPreferenceChanged);
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnSystemPreferenceChanged(bool newValue)
+    {
+        _isDarkMode = newValue;
+        StateHasChanged();
+    }
+}

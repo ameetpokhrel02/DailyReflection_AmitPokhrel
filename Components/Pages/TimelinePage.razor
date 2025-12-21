@@ -1,282 +1,313 @@
 ﻿@page "/timeline"
 @using DailyReflection.Services
 @using DailyReflection.Data.Models
+@using DailyReflection.ViewModels
 @inject IJournalEntryService JournalService
+@inject TimelineViewModel ViewModel
+@inject NavigationManager Navigation
 
-@if (hasError)
+<PageTitle>Timeline - Daily Reflection</PageTitle>
+
+@if (ViewModel.HasError)
 {
     <MudAlert Severity="Severity.Error" Class="ma-4">
-        <MudText Typo="Typo.h6">An error occurred</MudText>
-        <MudText Typo="Typo.body2">@errorMessage</MudText>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RetryLoad" Class="mt-2">
+        <MudText Typo="Typo.h6">Error loading timeline</MudText>
+        <MudText Typo="Typo.body2">@ViewModel.ErrorMessage</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => ViewModel.LoadEntriesCommand.ExecuteAsync(null))" Class="mt-2">
             Retry
         </MudButton>
     </MudAlert>
 }
 else
 {
-    <div class="timeline-container">
-        <div class="timeline-header">
-            <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
-                <MudIcon Icon="@Icons.Material.Filled.Timeline" Size="Size.Large" Color="Color.Primary" />
-                <MudText Typo="Typo.h4">Your Journal Timeline</MudText>
-            </MudStack>
-            
-            <div class="timeline-filters">
-                <MudSelect @bind-Value="selectedFilter" 
-                           Variant="Variant.Outlined" 
-                           Dense="true"
-                           Label="Filter"
-                           AnchorOrigin="Origin.BottomCenter">
-                    <MudSelectItem Value="@("all")">All Entries</MudSelectItem>
-                    <MudSelectItem Value="@("week")">This Week</MudSelectItem>
-                    <MudSelectItem Value="@("month")">This Month</MudSelectItem>
-                    <MudSelectItem Value="@("year")">This Year</MudSelectItem>
-                </MudSelect>
-            </div>
-        </div>
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+        
+        <!-- Advanced Filters Panel -->
+        <MudExpansionPanels MultiExpansion="true" Class="mb-4">
+            <MudExpansionPanel Text="🔍 Advanced Filters" IsInitiallyExpanded="false">
+                <MudGrid>
+                    <!-- Time Period Filter -->
+                    <MudItem xs="12" md="3">
+                        <MudSelect @bind-Value="ViewModel.SelectedFilter" 
+                                   Label="Time Period" 
+                                   Variant="Variant.Outlined"
+                                   T="string"
+                                   OnValueChanged="@((string value) => OnFilterChanged())">
+                            <MudSelectItem Value="@("all")">All Entries</MudSelectItem>
+                            <MudSelectItem Value="@("week")">This Week</MudSelectItem>
+                            <MudSelectItem Value="@("month")">This Month</MudSelectItem>
+                            <MudSelectItem Value="@("year")">This Year</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <!-- Mood Filter -->
+                    <MudItem xs="12" md="3">
+                        <MudSelect @bind-Value="@_selectedMoodFilter" 
+                                   Label="Filter by Mood" 
+                                   Variant="Variant.Outlined"
+                                   Clearable="true"
+                                   T="string"
+                                   OnValueChanged="@((string value) => OnFilterChanged())">
+                            <MudSelectItem Value="@("Happy")">😊 Happy</MudSelectItem>
+                            <MudSelectItem Value="@("Sad")">😢 Sad</MudSelectItem>
+                            <MudSelectItem Value="@("Anxious")">😰 Anxious</MudSelectItem>
+                            <MudSelectItem Value="@("Calm")">😌 Calm</MudSelectItem>
+                            <MudSelectItem Value="@("Excited")">🤩 Excited</MudSelectItem>
+                            <MudSelectItem Value="@("Neutral")">😐 Neutral</MudSelectItem>
+                            <MudSelectItem Value="@("Angry")">😠 Angry</MudSelectItem>
+                            <MudSelectItem Value="@("Grateful")">🙏 Grateful</MudSelectItem>
+                            <MudSelectItem Value="@("Tired")">😴 Tired</MudSelectItem>
+                            <MudSelectItem Value="@("Energetic")">⚡ Energetic</MudSelectItem>
+                            <MudSelectItem Value="@("Stressed")">😓 Stressed</MudSelectItem>
+                            <MudSelectItem Value="@("Peaceful")">☮️ Peaceful</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <!-- Start Date Filter -->
+                    <MudItem xs="12" md="3">
+                        <MudDatePicker @bind-Date="_startDate" 
+                                       Label="From Date" 
+                                       Variant="Variant.Outlined"
+                                       Clearable="true"
+                                       MaxDate="DateTime.Today"
+                                       DateFormat="dd/MM/yyyy"
+                                       OnValueChanged="@((DateTime? value) => OnFilterChanged())" />
+                    </MudItem>
+                    
+                    <!-- End Date Filter -->
+                    <MudItem xs="12" md="3">
+                        <MudDatePicker @bind-Date="_endDate" 
+                                       Label="To Date" 
+                                       Variant="Variant.Outlined"
+                                       Clearable="true"
+                                       MaxDate="DateTime.Today"
+                                       MinDate="_startDate"
+                                       DateFormat="dd/MM/yyyy"
+                                       OnValueChanged="@((DateTime? value) => OnFilterChanged())" />
+                    </MudItem>
+                    
+                    <!-- Filter Actions -->
+                    <MudItem xs="12" Class="d-flex justify-end gap-2">
+                        <MudButton Variant="Variant.Filled" 
+                                   Color="Color.Primary" 
+                                   StartIcon="@Icons.Material.Filled.FilterAlt"
+                                   OnClick="ApplyFilters">
+                            Apply Filters
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" 
+                                   StartIcon="@Icons.Material.Filled.Clear"
+                                   OnClick="ClearFilters">
+                            Clear All
+                        </MudButton>
+                    </MudItem>
+                    
+                    <!-- Filter Summary -->
+                    @if (HasActiveFilters())
+                    {
+                        <MudItem xs="12">
+                            <MudAlert Severity="Severity.Info" Dense="true">
+                                <strong>Active Filters:</strong> 
+                                Showing @ViewModel.FilteredEntries.Count of @ViewModel.AllEntries.Count entries
+                            </MudAlert>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudExpansionPanel>
+        </MudExpansionPanels>
 
-        @if (isLoading)
-        {
-            <div class="loading-container">
-                <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
-                <MudText Typo="Typo.h6" Class="mt-4">Loading entries...</MudText>
-            </div>
-        }
-        else if (!filteredEntries.Any())
-        {
-            <MudPaper Class="pa-8 text-center" Elevation="0">
-                <MudIcon Icon="@Icons.Material.Filled.NoteAlt" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
-                <MudText Typo="Typo.h5" Class="mb-2">No entries yet</MudText>
-                <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-4">
-                    Start writing your first journal entry
+        <!-- MudTable with Search -->
+        <MudTable Items="@ViewModel.FilteredEntries" 
+                  Hover="true" 
+                  Breakpoint="Breakpoint.Sm"
+                  Loading="@ViewModel.IsLoading"
+                  Dense="true"
+                  Striped="true"
+                  @bind-SelectedItem="_selectedEntry"
+                  T="JournalEntry"
+                  OnRowClick="@((TableRowClickEventArgs<JournalEntry> args) => ViewEntry(args.Item))">
+            
+            <ToolBarContent>
+                <MudText Typo="Typo.h6">📖 Journal Entries</MudText>
+                <MudSpacer />
+                <MudTextField @bind-Value="ViewModel.SearchTerm"
+                              Placeholder="Search entries..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Class="mt-0"
+                              DebounceInterval="300"
+                              Immediate="false"
+                              OnDebounceIntervalElapsed="OnSearchChanged" />
+            </ToolBarContent>
+            
+            <HeaderContent>
+                <MudTh>Date</MudTh>
+                <MudTh>Title</MudTh>
+                <MudTh>Mood</MudTh>
+                <MudTh>Preview</MudTh>
+                <MudTh>Words</MudTh>
+                <MudTh>Actions</MudTh>
+            </HeaderContent>
+            
+            <RowTemplate>
+                <MudTd DataLabel="Date">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.body1" Class="font-weight-bold">
+                            @context.Date.ToString("dd MMM yyyy")
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @context.Date.DayOfWeek
+                        </MudText>
+                    </MudStack>
+                </MudTd>
+                <MudTd DataLabel="Title">
+                    <MudText Typo="Typo.body2" Style="font-weight: 500;">
+                        @(string.IsNullOrEmpty(context.Title) ? "Untitled Entry" : context.Title)
+                    </MudText>
+                </MudTd>
+                <MudTd DataLabel="Mood">
+                    <MudChip T="string" Value="@context.PrimaryMood" Color="Color.Primary" Size="Size.Small" Icon="@GetMoodIcon(context.PrimaryMood)">
+                        @context.PrimaryMood
+                    </MudChip>
+                    @if (!string.IsNullOrEmpty(context.SecondaryMood1))
+                    {
+                        <MudChip T="string" Value="@context.SecondaryMood1" Color="Color.Secondary" Size="Size.Small" Class="ml-1">
+                            @context.SecondaryMood1
+                        </MudChip>
+                    }
+                </MudTd>
+                <MudTd DataLabel="Preview">
+                    <MudText Typo="Typo.body2" Class="text-truncate" Style="max-width: 300px;">
+                        @GetPreview(context.Content, 100)
+                    </MudText>
+                </MudTd>
+                <MudTd DataLabel="Words">
+                    <MudChip T="string" Value="@context.WordCount.ToString()" Size="Size.Small" Variant="Variant.Text">
+                        @context.WordCount
+                    </MudChip>
+                </MudTd>
+                <MudTd DataLabel="Actions">
+                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" 
+                                   Color="Color.Primary" 
+                                   Size="Size.Small"
+                                   OnClick="@(() => ViewEntry(context))"
+                                   Title="View Entry" />
+                </MudTd>
+            </RowTemplate>
+            
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[]{10, 25, 50, 100}" />
+            </PagerContent>
+            
+            <NoRecordsContent>
+                <MudText Typo="Typo.h6" Align="Align.Center" Class="pa-4">
+                    No entries found. Try adjusting your filters or 
+                    <MudLink Href="/today">write your first entry</MudLink>!
                 </MudText>
-                <MudButton Href="/today" 
-                           Variant="Variant.Filled" 
-                           Color="Color.Primary"
-                           StartIcon="@Icons.Material.Filled.Edit">
-                    Write Today's Entry
-                </MudButton>
-            </MudPaper>
-        }
-        else
-        {
-            <div class="timeline-list">
-                @foreach (var entry in filteredEntries)
-                {
-                    <MudCard Class="timeline-item">
-                        <MudCardContent>
-                            <MudStack Row Spacing="4">
-                                <div class="timeline-date">
-                                    <div class="date-day">@entry.Date.Day</div>
-                                    <div class="date-month">@entry.Date.ToString("MMM")</div>
-                                </div>
-                                
-                                <div class="timeline-content">
-                                    <MudStack Spacing="2">
-                                        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
-                                            <MudText Typo="Typo.h6">@(entry.Title ?? "Untitled Entry")</MudText>
-                                            <MudChip T="string" Size="Size.Small" Color="Color.Primary">@entry.PrimaryMood</MudChip>
-                                        </MudStack>
-                                        
-                                        <MudText Typo="Typo.body2" Color="Color.Secondary">
-                                            @GetPreview(entry.Content)
-                                        </MudText>
-                                        
-                                        <MudStack Row Spacing="2" AlignItems="AlignItems.Center" Class="entry-meta">
-                                            <MudIcon Icon="@Icons.Material.Filled.TextFields" Size="Size.Small" />
-                                            <MudText Typo="Typo.caption">@entry.WordCount words</MudText>
-                                            <MudText Typo="Typo.caption">•</MudText>
-                                            <MudIcon Icon="@Icons.Material.Filled.AccessTime" Size="Size.Small" />
-                                            <MudText Typo="Typo.caption">@entry.CreatedAt.ToString("h:mm tt")</MudText>
-                                            @if (!string.IsNullOrEmpty(entry.Tags))
-                                            {
-                                                <MudText Typo="Typo.caption">•</MudText>
-                                                <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Size="Size.Small" />
-                                                <MudText Typo="Typo.caption">@entry.Tags</MudText>
-                                            }
-                                        </MudStack>
-                                        
-                                        <MudButton Variant="Variant.Outlined" 
-                                                   Color="Color.Primary" 
-                                                   Size="Size.Small"
-                                                   EndIcon="@Icons.Material.Filled.ArrowForward"
-                                                   OnClick="() => ViewEntry(entry)">
-                                            View Entry
-                                        </MudButton>
-                                    </MudStack>
-                                </div>
-                            </MudStack>
-                        </MudCardContent>
-                    </MudCard>
-                }
-            </div>
-        }
-    </div>
+            </NoRecordsContent>
+        </MudTable>
+
+    </MudContainer>
 }
 
 @code {
-    private List<JournalEntry> allEntries = new();
-    private List<JournalEntry> filteredEntries = new();
-    private string _selectedFilter = "all";
-    private string selectedFilter
-    {
-        get => _selectedFilter;
-        set
-        {
-            if (_selectedFilter != value)
-            {
-                _selectedFilter = value;
-                System.Diagnostics.Debug.WriteLine($"🔍 Filter changed to: {value}");
-                FilterEntries();
-            }
-        }
-    }
-    private bool isLoading = true;
-    private bool hasError = false;
-    private string errorMessage = string.Empty;
+    private JournalEntry? _selectedEntry;
+    private DateTime? _startDate;
+    private DateTime? _endDate;
+    private string? _selectedMoodFilter;
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadEntries();
+        await ViewModel.LoadEntriesCommand.ExecuteAsync(null);
     }
 
-    private async Task LoadEntries()
+    private void OnSearchChanged()
     {
-        try
-        {
-            isLoading = true;
-            hasError = false;
-            StateHasChanged();
-            
-            System.Diagnostics.Debug.WriteLine("📊 Loading timeline entries...");
-            var startDate = DateOnly.FromDateTime(DateTime.Today.AddYears(-1));
-            var endDate = DateOnly.FromDateTime(DateTime.Today);
-            
-            allEntries = await JournalService.GetEntriesAsync(startDate, endDate);
-            System.Diagnostics.Debug.WriteLine($"✅ Loaded {allEntries.Count} entries");
-            
-            FilterEntries();
-            
-            isLoading = false;
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"❌ Timeline load error: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
-            hasError = true;
-            errorMessage = $"Failed to load entries: {ex.Message}";
-            isLoading = false;
-            StateHasChanged();
-        }
+        ViewModel.ApplyFiltersCommand.Execute(null);
     }
 
-    private async Task RetryLoad()
+    private void OnFilterChanged()
     {
-        await LoadEntries();
+        // Auto-apply filters when any filter changes
+        ApplyFilters();
     }
 
-    private void FilterEntries()
+    private void ApplyFilters()
     {
-        try
+        // Convert DateTime? to DateOnly?
+        if (_startDate.HasValue)
         {
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            
-            filteredEntries = selectedFilter switch
-            {
-                "week" => allEntries.Where(e => e.Date >= today.AddDays(-7)).OrderByDescending(e => e.Date).ToList(),
-                "month" => allEntries.Where(e => e.Date >= today.AddMonths(-1)).OrderByDescending(e => e.Date).ToList(),
-                "year" => allEntries.Where(e => e.Date >= today.AddYears(-1)).OrderByDescending(e => e.Date).ToList(),
-                _ => allEntries.OrderByDescending(e => e.Date).ToList()
-            };
-            
-            System.Diagnostics.Debug.WriteLine($"✅ Filtered to {filteredEntries.Count} entries");
-            StateHasChanged();
+            ViewModel.StartDateFilter = DateOnly.FromDateTime(_startDate.Value);
         }
-        catch (Exception ex)
+        else
         {
-            System.Diagnostics.Debug.WriteLine($"❌ Filter error: {ex.Message}");
+            ViewModel.StartDateFilter = null;
         }
+
+        if (_endDate.HasValue)
+        {
+            ViewModel.EndDateFilter = DateOnly.FromDateTime(_endDate.Value);
+        }
+        else
+        {
+            ViewModel.EndDateFilter = null;
+        }
+
+        ViewModel.SelectedMoodFilter = _selectedMoodFilter;
+        ViewModel.ApplyFiltersCommand.Execute(null);
     }
 
-    private string GetPreview(string content)
+    private void ClearFilters()
     {
-        if (string.IsNullOrEmpty(content)) return "No content";
-        return content.Length > 150 ? content.Substring(0, 150) + "..." : content;
+        _startDate = null;
+        _endDate = null;
+        _selectedMoodFilter = null;
+        ViewModel.SelectedFilter = "all";
+        ViewModel.SearchTerm = string.Empty;
+        ViewModel.ClearFiltersCommand.Execute(null);
     }
+
+    private bool HasActiveFilters()
+    {
+        return !string.IsNullOrEmpty(ViewModel.SearchTerm) ||
+               !string.IsNullOrEmpty(_selectedMoodFilter) ||
+               _startDate.HasValue ||
+               _endDate.HasValue ||
+               ViewModel.SelectedFilter != "all";
+    }
+
+    private string GetPreview(string? content, int maxLength)
+    {
+        if (string.IsNullOrEmpty(content))
+            return "No content";
+        
+        return content.Length > maxLength 
+            ? content.Substring(0, maxLength) + "..." 
+            : content;
+    }
+
+    private string GetMoodIcon(string mood) => mood switch
+    {
+        "Happy" => Icons.Material.Filled.SentimentSatisfied,
+        "Sad" => Icons.Material.Filled.SentimentDissatisfied,
+        "Anxious" => Icons.Material.Filled.SentimentNeutral,
+        "Calm" => Icons.Material.Filled.Spa,
+        "Excited" => Icons.Material.Filled.Celebration,
+        "Angry" => Icons.Material.Filled.SentimentVeryDissatisfied,
+        "Grateful" => Icons.Material.Filled.Favorite,
+        "Tired" => Icons.Material.Filled.Bedtime,
+        "Neutral" => Icons.Material.Filled.SentimentNeutral,
+        "Energetic" => Icons.Material.Filled.Bolt,
+        "Stressed" => Icons.Material.Filled.Warning,
+        "Peaceful" => Icons.Material.Filled.SelfImprovement,
+        _ => Icons.Material.Filled.Circle
+    };
 
     private void ViewEntry(JournalEntry entry)
     {
-        // TODO: Navigate to entry detail page or show in dialog
-        System.Diagnostics.Debug.WriteLine($"📝 View entry clicked: {entry.Date}");
+        if (entry != null)
+        {
+            Navigation.NavigateTo($"/today?date={entry.Date}");
+        }
     }
 }
-
-<style>
-    .loading-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 50vh;
-    }
-    
-    .timeline-container {
-        max-width: 900px;
-        margin: 0 auto;
-    }
-
-    .timeline-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 2rem;
-        background: white;
-        padding: 1.5rem;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .timeline-list {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-
-    .timeline-item {
-        transition: all 0.2s;
-    }
-
-    .timeline-item:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-    }
-
-    .timeline-date {
-        text-align: center;
-        min-width: 60px;
-    }
-
-    .date-day {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1a1a1a;
-        line-height: 1;
-    }
-
-    .date-month {
-        font-size: 0.875rem;
-        color: #666;
-        text-transform: uppercase;
-        margin-top: 0.25rem;
-    }
-
-    .timeline-content {
-        flex: 1;
-    }
-
-    .entry-meta {
-        color: #999;
-    }
-</style>

@@ -115,22 +115,24 @@ else
                               Placeholder="Start writing your thoughts here...&#10;&#10;You can use markdown formatting:&#10;**bold**, *italic*, # headings, etc."
                               HelperText="@wordCountText" />
 
-                <MudExpansion Text="Live Preview" Icon="@Icons.Material.Filled.Preview">
-                    <MudPaper Class="pa-4" Elevation="0" Style="background-color: #f8f9fa; min-height: 200px;">
-                        @if (!string.IsNullOrWhiteSpace(content))
-                        {
-                            <div class="markdown-preview">
-                                @((MarkupString)RenderMarkdown(content))
-                            </div>
-                        }
-                        else
-                        {
-                            <MudText Color="Color.Secondary" Align="Align.Center">
-                                Preview will appear here...
-                            </MudText>
-                        }
-                    </MudPaper>
-                </MudExpansion>
+                <MudExpansionPanels>
+                    <MudExpansionPanel Text="Live Preview" Icon="@Icons.Material.Filled.Preview">
+                        <MudPaper Class="pa-4" Elevation="0" Style="background-color: #f8f9fa; min-height: 200px;">
+                            @if (!string.IsNullOrWhiteSpace(content))
+                            {
+                                <div class="markdown-preview">
+                                    @((MarkupString)RenderMarkdown(content))
+                                </div>
+                            }
+                            else
+                            {
+                                <MudText Color="Color.Secondary" Align="Align.Center">
+                                    Preview will appear here...
+                                </MudText>
+                            }
+                        </MudPaper>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
 
                 @if (!string.IsNullOrEmpty(saveErrorMessage))
                 {

@@ -8,7 +8,7 @@ namespace DailyReflection.Services;
 /// <summary>
 /// Implementation of journal entry service with EF Core
 /// Enhanced with search, filter, and statistics capabilities
-/// </summary>
+/// </summary >
 public class JournalEntryService : IJournalEntryService
 {
     private readonly JournalDbContext _context;
