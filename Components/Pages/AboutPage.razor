@@ -1,0 +1,467 @@
+@page "/about"
+
+<PageTitle>About - Daily Reflection</PageTitle>
+
+<div class="about-container">
+    <!-- Header Section -->
+    <div class="about-header">
+        <div class="header-icon-wrapper">
+            <MudIcon Icon="@Icons.Material.Filled.AutoStories" Class="header-icon" />
+        </div>
+        <MudText Typo="Typo.h3" Class="header-title">About Daily Reflection</MudText>
+        <MudText Typo="Typo.body1" Color="Color.Secondary" Class="header-subtitle">
+            Your Personal Sanctuary for Thoughts and Emotions
+        </MudText>
+    </div>
+
+    <!-- Project Overview -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Class="mr-2" />
+                    Project Overview
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudText Typo="Typo.body1" Class="mb-3">
+                <strong>Daily Reflection</strong> is a personal journal application designed with late-night café aesthetics. 
+                It provides a warm, inviting space for daily reflection, mood tracking, and personal growth through writing.
+            </MudText>
+            <MudText Typo="Typo.body1" Class="mb-3">
+                Built with <strong>.NET 10 MAUI Blazor Hybrid</strong>, this app combines the power of native performance 
+                with the flexibility of web technologies, creating a seamless cross-platform experience.
+            </MudText>
+            <MudDivider Class="my-4" />
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <strong>Course:</strong> CS6004NT – Application Development<br/>
+                <strong>Academic Year:</strong> 2024-2025<br/>
+                <strong>Submission Date:</strong> January 2025<br/>
+                <strong>Version:</strong> 1.0.0
+            </MudText>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Design Philosophy -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Palette" Class="mr-2" />
+                    Design Philosophy
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudText Typo="Typo.h6" Class="mb-2">Late-Night Café Aesthetics</MudText>
+            <MudText Typo="Typo.body1" Class="mb-3">
+                The app is designed to evoke the cozy atmosphere of a late-night café, with:
+            </MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem T="string" Icon="@Icons.Material.Filled.LightMode">
+                    <strong>Soft Amber Lighting:</strong> Warm color palettes that are easy on the eyes
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.RoundedCorner">
+                    <strong>Comfortable UI Elements:</strong> Rounded corners and gentle shadows
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.Animation">
+                    <strong>Gentle Transitions:</strong> Smooth animations that don't distract
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.FavoriteBorder">
+                    <strong>Welcoming Interface:</strong> Intuitive navigation and clear visual hierarchy
+                </MudListItem>
+            </MudList>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Core Features -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Stars" Class="mr-2" />
+                    Core Features
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon primary-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.Lock" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">PIN Authentication</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Secure 4-digit PIN protection with BCrypt hashing
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon secondary-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.Edit" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Daily Journal Entries</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                One entry per day with markdown support and live preview
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon success-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.EmojiEmotions" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Mood Tracking</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Track primary and secondary moods with 12 emotion options
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon info-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Calendar View</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Visual calendar with entry indicators and date navigation
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon warning-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.LocalFireDepartment" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Writing Streaks</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Track consecutive days of journaling to build consistency
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon dark-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.DarkMode" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Theme Toggle</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Instant dark/light mode switching with smooth transitions
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon tertiary-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.Timeline" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Timeline View</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Browse all entries with search and filter capabilities
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <div class="feature-item">
+                        <div class="feature-icon dashboard-icon">
+                            <MudIcon Icon="@Icons.Material.Filled.Dashboard" />
+                        </div>
+                        <div class="feature-text">
+                            <MudText Typo="Typo.h6">Analytics Dashboard</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Insights into mood patterns, writing habits, and streaks
+                            </MudText>
+                        </div>
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Technical Stack -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Code" Class="mr-2" />
+                    Technical Stack
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudSimpleTable Dense="true" Hover="true" Bordered="true">
+                <thead>
+                    <tr>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>.NET 10 MAUI</strong></td>
+                        <td>Cross-platform application framework</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Blazor Hybrid</strong></td>
+                        <td>Web UI framework with native performance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SQLite</strong></td>
+                        <td>Local database for offline-first storage</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Entity Framework Core</strong></td>
+                        <td>Object-relational mapping (ORM)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MudBlazor</strong></td>
+                        <td>Material Design component library</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BCrypt.Net</strong></td>
+                        <td>Secure password hashing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MVVM Pattern</strong></td>
+                        <td>Model-View-ViewModel architecture</td>
+                    </tr>
+                </tbody>
+            </MudSimpleTable>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Architecture -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Architecture" Class="mr-2" />
+                    Architecture & Principles
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudText Typo="Typo.body1" Class="mb-3">
+                The application follows <strong>Clean Architecture</strong> principles with clear separation of concerns:
+            </MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem T="string" Icon="@Icons.Material.Filled.Layers">
+                    <strong>Presentation Layer:</strong> Razor components with MudBlazor UI
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.Build">
+                    <strong>Service Layer:</strong> Business logic and data operations
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.Storage">
+                    <strong>Data Layer:</strong> SQLite database with EF Core
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.ViewInAr">
+                    <strong>ViewModels:</strong> MVVM pattern for state management
+                </MudListItem>
+            </MudList>
+            <MudDivider Class="my-3" />
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <strong>Key Principles:</strong> SOLID, Dependency Injection, Event-Driven Design, 
+                Responsive UI, Accessibility, Security Best Practices
+            </MudText>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Privacy & Security -->
+    <MudPaper Class="section-card" Elevation="2">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5">
+                    <MudIcon Icon="@Icons.Material.Filled.Security" Class="mr-2" />
+                    Privacy & Security
+                </MudText>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudText Typo="Typo.body1" Class="mb-3">
+                Your privacy is our top priority. Daily Reflection is designed with security in mind:
+            </MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                    <strong>Offline-First:</strong> All data stored locally on your device
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                    <strong>No Cloud Sync:</strong> Your entries never leave your device
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                    <strong>Encrypted PIN:</strong> BCrypt hashing protects your credentials
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                    <strong>No Analytics:</strong> We don't track your usage or collect data
+                </MudListItem>
+                <MudListItem T="string" Icon="@Icons.Material.Filled.CheckCircle" IconColor="Color.Success">
+                    <strong>Complete Control:</strong> Export or delete your data anytime
+                </MudListItem>
+            </MudList>
+        </MudCardContent>
+    </MudPaper>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+        <MudPaper Class="cta-card" Elevation="3">
+            <MudText Typo="Typo.h5" Class="mb-3">Ready to Start Your Journey?</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-4">
+                Begin capturing your thoughts and emotions today with Daily Reflection.
+            </MudText>
+            <MudStack Row Spacing="2" Justify="Justify.Center">
+                <MudButton Variant="Variant.Filled" 
+                           Size="Size.Large"
+                           Color="Color.Primary"
+                           Href="/today"
+                           StartIcon="@Icons.Material.Filled.Create">
+                    Write Your First Entry
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" 
+                           Size="Size.Large"
+                           Color="Color.Primary"
+                           Href="/"
+                           StartIcon="@Icons.Material.Filled.Home">
+                    Back to Home
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    </div>
+</div>
+
+<style>
+    .about-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .about-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .header-icon-wrapper {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--mud-palette-primary) 0%, var(--mud-palette-secondary) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+
+    .header-icon {
+        font-size: 3rem !important;
+        color: white !important;
+    }
+
+    .header-title {
+        margin-bottom: 0.5rem;
+        color: var(--mud-palette-text-primary);
+    }
+
+    .header-subtitle {
+        font-size: 1.125rem;
+    }
+
+    .section-card {
+        margin-bottom: 2rem;
+        border-radius: 12px;
+        background: var(--mud-palette-surface);
+        transition: all 0.3s ease;
+    }
+
+    .section-card:hover {
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .feature-item {
+        display: flex;
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .feature-icon .mud-icon-root {
+        color: white !important;
+    }
+
+    .primary-icon { background: linear-gradient(135deg, #5b7ce8 0%, #26c6da 100%); }
+    .secondary-icon { background: linear-gradient(135deg, #9C27B0 0%, #E91E63 100%); }
+    .success-icon { background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%); }
+    .info-icon { background: linear-gradient(135deg, #2196F3 0%, #03A9F4 100%); }
+    .warning-icon { background: linear-gradient(135deg, #FF5722 0%, #FF9800 100%); }
+    .dark-icon { background: linear-gradient(135deg, #424242 0%, #616161 100%); }
+    .tertiary-icon { background: linear-gradient(135deg, #FF6F00 0%, #FFB300 100%); }
+    .dashboard-icon { background: linear-gradient(135deg, #7B1FA2 0%, #AB47BC 100%); }
+
+    .feature-text {
+        flex: 1;
+    }
+
+    .cta-section {
+        margin-top: 3rem;
+    }
+
+    .cta-card {
+        background: linear-gradient(135deg, 
+            var(--mud-palette-primary-lighten) 0%, 
+            var(--mud-palette-secondary-lighten) 100%);
+        border-radius: 16px;
+        padding: 3rem;
+        text-align: center;
+    }
+
+    @@media (max-width: 768px) {
+        .cta-card {
+            padding: 2rem 1rem;
+        }
+
+        .feature-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .feature-icon {
+            margin: 0 auto;
+        }
+    }
+</style>
+
+@code {
+
+}
