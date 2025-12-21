@@ -1,0 +1,140 @@
+@page "/help"
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h3" Class="mb-4">
+        <MudIcon Icon="@Icons.Material.Filled.Help" Class="mr-2" />
+        Help & Support
+    </MudText>
+
+    <MudGrid>
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h5" Class="mb-4">Getting Started</MudText>
+                
+                <MudText Typo="Typo.h6" Class="mt-4 mb-2">?? Creating Your First Entry</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    1. Click on "Today's Entry" in the navigation bar<br/>
+                    2. Write your thoughts in the editor (Markdown supported)<br/>
+                    3. Select your mood from the dropdown<br/>
+                    4. Add optional tags to organize your entries<br/>
+                    5. Click "Save Entry" to save your reflection
+                </MudText>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-2">?? Using the Calendar</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    - Navigate to the Calendar page to view all your entries<br/>
+                    - Click on any day to view entries for that date<br/>
+                    - Days with entries are highlighted<br/>
+                    - Future dates are locked and cannot be edited
+                </MudText>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-2">?? Timeline View</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    - See all your entries in chronological order<br/>
+                    - Search by title or content<br/>
+                    - Filter by mood, tags, or date range<br/>
+                    - Click any entry to view details
+                </MudText>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-2">?? Dashboard</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    - View your writing statistics and streaks<br/>
+                    - Analyze mood trends over time<br/>
+                    - See your most used tags<br/>
+                    - Track your journaling progress
+                </MudText>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-2">?? Settings & Features</MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    - <strong>Change PIN:</strong> Update your security PIN<br/>
+                    - <strong>Theme Toggle:</strong> Switch between light and dark mode<br/>
+                    - <strong>Custom Colors:</strong> Choose from preset themes or create your own<br/>
+                    - <strong>PDF Export:</strong> Export your entries to PDF format<br/>
+                    - <strong>Backup:</strong> Create JSON backups of all your data<br/>
+                    - <strong>Restore:</strong> Recover data from previous backups
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h5" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Security" Class="mr-2" />
+                    Security & Privacy
+                </MudText>
+                <MudText Typo="Typo.body1">
+                    - All data is stored locally on your device<br/>
+                    - Your PIN is encrypted using BCrypt<br/>
+                    - No data is sent to external servers<br/>
+                    - Regular backups recommended for data safety
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h5" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.ContactSupport" Class="mr-2" />
+                    Need More Help?
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-3">
+                    If you encounter any issues or have questions:
+                </MudText>
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary" 
+                           StartIcon="@Icons.Material.Filled.Email"
+                           Href="mailto:support@dailyreflection.com"
+                           Class="mb-2">
+                    Contact Support
+                </MudButton>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h5" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Keyboard" Class="mr-2" />
+                    Markdown Formatting Guide
+                </MudText>
+                <MudSimpleTable Dense="true">
+                    <thead>
+                        <tr>
+                            <th>Syntax</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>**bold text**</code></td>
+                            <td><strong>bold text</strong></td>
+                        </tr>
+                        <tr>
+                            <td><code>*italic text*</code></td>
+                            <td><em>italic text</em></td>
+                        </tr>
+                        <tr>
+                            <td><code># Heading 1</code></td>
+                            <td><h1 style="margin:0;">Heading 1</h1></td>
+                        </tr>
+                        <tr>
+                            <td><code>## Heading 2</code></td>
+                            <td><h2 style="margin:0;">Heading 2</h2></td>
+                        </tr>
+                        <tr>
+                            <td><code>### Heading 3</code></td>
+                            <td><h3 style="margin:0;">Heading 3</h3></td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

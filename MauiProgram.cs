@@ -31,6 +31,10 @@ public static class MauiProgram
         var dbPath = Path.Combine(FileSystem.AppDataDirectory, "journal.db3");
         System.Diagnostics.Debug.WriteLine($"📊 Database Path: {dbPath}");
         
+        builder.Services.AddDbContextFactory<JournalDbContext>(options =>
+            options.UseSqlite($"Filename={dbPath}")
+        );
+        
         builder.Services.AddDbContext<JournalDbContext>(options =>
             options.UseSqlite($"Filename={dbPath}")
         );
@@ -40,6 +44,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
         builder.Services.AddSingleton<IThemeService, ThemeService>(); // ⭐ NEW: Theme Service for instant theme switching
         builder.Services.AddScoped<IPdfExportService, PdfExportService>(); // ⭐ NEW: PDF Export Service
+        builder.Services.AddScoped<IBackupService, BackupService>(); // ⭐ NEW: Backup/Restore Service
 
         // 🔹 ViewModels - MVVM Architecture
         builder.Services.AddTransient<HomeViewModel>();
@@ -58,26 +63,35 @@ public static class MauiProgram
         System.Diagnostics.Debug.WriteLine("🚀 Building MAUI app...");
         var app = builder.Build();
 
-        // 🔹 Initialize database in background (NON-BLOCKING)
-        System.Diagnostics.Debug.WriteLine("💾 Scheduling database initialization...");
-        _ = Task.Run(async () =>
+        // 🔹 Initialize database SYNCHRONOUSLY before app starts
+        System.Diagnostics.Debug.WriteLine("💾 Initializing database...");
+        try
         {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<JournalDbContext>();
+            
+            // Check if ThemePreferences table exists, if not, recreate database
             try
             {
-                // Small delay to let UI thread start
-                await Task.Delay(500);
-                
-                using var scope = app.Services.CreateScope();
-                var dbContext = scope.ServiceProvider.GetRequiredService<JournalDbContext>();
-                await dbContext.Database.EnsureCreatedAsync();
-                System.Diagnostics.Debug.WriteLine("✅ Database initialized successfully");
+                var canQuery = dbContext.ThemePreferences.Any();
+                System.Diagnostics.Debug.WriteLine("✅ ThemePreferences table exists");
             }
-            catch (Exception ex)
+            catch (Microsoft.Data.Sqlite.SqliteException)
             {
-                System.Diagnostics.Debug.WriteLine($"❌ Database initialization error: {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"Stack: {ex.StackTrace}");
+                System.Diagnostics.Debug.WriteLine("⚠️ ThemePreferences table missing - recreating database");
+                dbContext.Database.EnsureDeleted();
+                dbContext.Database.EnsureCreated();
+                System.Diagnostics.Debug.WriteLine("✅ Database recreated with all tables");
             }
-        });
+            
+            dbContext.Database.EnsureCreated();
+            System.Diagnostics.Debug.WriteLine("✅ Database initialized successfully");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Database initialization error: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Stack: {ex.StackTrace}");
+        }
 
         System.Diagnostics.Debug.WriteLine("✅ MAUI app created successfully");
         return app;

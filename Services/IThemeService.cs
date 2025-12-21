@@ -1,33 +1,50 @@
+using DailyReflection.Data.Models;
+using MudBlazor;
+
 namespace DailyReflection.Services;
 
 /// <summary>
-/// Interface for managing application theme state
+/// Interface for theme management service
 /// </summary>
 public interface IThemeService
 {
     /// <summary>
-    /// Gets the current theme mode (true = dark, false = light)
+    /// Gets whether dark mode is currently enabled
     /// </summary>
     bool IsDarkMode { get; }
 
     /// <summary>
-    /// Event fired when theme changes
+    /// Event raised when theme changes
     /// </summary>
-    event Action? OnThemeChanged;
+    event Action OnThemeChanged;
 
     /// <summary>
-    /// Toggle between dark and light mode
+    /// Sets the theme mode
+    /// </summary>
+    void SetTheme(bool isDark);
+
+    /// <summary>
+    /// Toggles between light and dark mode
     /// </summary>
     void ToggleTheme();
 
     /// <summary>
-    /// Set theme explicitly
+    /// Gets the current MudBlazor theme
     /// </summary>
-    /// <param name="isDarkMode">True for dark mode, false for light mode</param>
-    void SetTheme(bool isDarkMode);
+    MudTheme GetCurrentTheme();
 
     /// <summary>
-    /// Load saved theme preference from storage
+    /// Gets the user's theme preferences from database
     /// </summary>
-    void LoadSavedTheme();
+    Task<UserThemePreferences> GetThemePreferencesAsync();
+
+    /// <summary>
+    /// Saves the user's theme preferences to database
+    /// </summary>
+    Task SaveThemePreferencesAsync(UserThemePreferences preferences);
+
+    /// <summary>
+    /// Generates a custom MudBlazor theme from user preferences
+    /// </summary>
+    MudTheme GenerateCustomTheme(UserThemePreferences preferences);
 }

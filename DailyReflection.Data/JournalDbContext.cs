@@ -11,6 +11,7 @@ namespace DailyReflection.Data
     {
         public DbSet<JournalEntry> JournalEntries { get; set; } = null!;
         public DbSet<UserCredentials> UserCredentials { get; set; } = null!;
+        public DbSet<UserThemePreferences> ThemePreferences { get; set; } = null!;
 
         public JournalDbContext(DbContextOptions<JournalDbContext> options)
             : base(options) { }
@@ -31,6 +32,10 @@ namespace DailyReflection.Data
             // Configure UserCredentials
             modelBuilder.Entity<UserCredentials>()
                 .HasKey(u => u.Id);
+            
+            // Configure UserThemePreferences
+            modelBuilder.Entity<UserThemePreferences>()
+                .HasKey(t => t.Id);
         }
     }
 }

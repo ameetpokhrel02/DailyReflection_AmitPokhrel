@@ -1,0 +1,125 @@
+@page "/privacy"
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h3" Class="mb-4">
+        <MudIcon Icon="@Icons.Material.Filled.PrivacyTip" Class="mr-2" />
+        Privacy Policy
+    </MudText>
+
+    <MudPaper Class="pa-6" Elevation="2">
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+            Last Updated: @DateTime.Now.ToString("MMMM dd, yyyy")
+        </MudText>
+
+        <MudText Typo="Typo.h5" Class="mb-3">1. Introduction</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Daily Reflection Journal ("we", "our", or "the app") is committed to protecting your privacy. 
+            This Privacy Policy explains how we handle your personal information and data.
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">2. Data Storage</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            <strong>Local Storage Only:</strong><br/>
+            - All your journal entries, moods, and personal data are stored <strong>locally on your device</strong><br/>
+            - No data is transmitted to external servers or cloud services<br/>
+            - We do not collect, store, or have access to any of your journal content<br/>
+            - Your data remains entirely under your control
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">3. Data Security</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            <strong>PIN Protection:</strong><br/>
+            - Your PIN is encrypted using BCrypt hashing algorithm<br/>
+            - The app never stores your PIN in plain text<br/>
+            - Only you can access your journal entries with your PIN<br/>
+            <br/>
+            <strong>Data Encryption:</strong><br/>
+            - All data is stored in a local SQLite database<br/>
+            - The database is protected by device-level security<br/>
+            - Regular backups are recommended to prevent data loss
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">4. Data Collection</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            <strong>We Do Not Collect:</strong><br/>
+            - Personal identification information<br/>
+            - Usage analytics or telemetry<br/>
+            - Location data<br/>
+            - Browsing history<br/>
+            - Any data beyond what you explicitly enter in the app
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">5. Data Backup</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            <strong>Backup Features:</strong><br/>
+            - You can create manual backups in JSON format<br/>
+            - Backup files are stored in your Documents folder<br/>
+            - You can export your data to PDF format<br/>
+            - All backup and export operations are performed locally<br/>
+            - You control where backup files are stored and how they are used
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">6. Third-Party Services</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            This application does not use any third-party services, analytics, or tracking tools. 
+            It operates entirely offline on your device.
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">7. Your Rights</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            As all data is stored locally on your device, you have complete control over your data:<br/>
+            - <strong>Access:</strong> You can access all your data at any time through the app<br/>
+            - <strong>Export:</strong> You can export your data to PDF or JSON format<br/>
+            - <strong>Delete:</strong> You can delete individual entries or reset all data<br/>
+            - <strong>Backup:</strong> You can create and restore backups at any time
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">8. Children's Privacy</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            This application is suitable for users of all ages. Since no data is collected or transmitted, 
+            there are no specific privacy concerns for children using the app.
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">9. Changes to This Policy</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            We may update this Privacy Policy from time to time. Any changes will be reflected in the 
+            "Last Updated" date at the top of this policy. We encourage you to review this policy periodically.
+        </MudText>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.h5" Class="mb-3">10. Contact Us</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            If you have any questions about this Privacy Policy, please contact us at:
+        </MudText>
+        <MudButton Variant="Variant.Filled" 
+                   Color="Color.Primary" 
+                   StartIcon="@Icons.Material.Filled.Email"
+                   Href="mailto:privacy@dailyreflection.com">
+            Contact Privacy Team
+        </MudButton>
+
+        <MudAlert Severity="Severity.Success" Class="mt-6">
+            <MudText Typo="Typo.body1">
+                <strong>Your Privacy Matters:</strong> Daily Reflection Journal is designed with privacy as a core principle. 
+                All your personal thoughts and reflections remain private and secure on your device.
+            </MudText>
+        </MudAlert>
+    </MudPaper>
+</MudContainer>

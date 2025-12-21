@@ -1,72 +1,249 @@
+using DailyReflection.Data;
+using DailyReflection.Data.Models;
+using Microsoft.EntityFrameworkCore;
+using MudBlazor;
+
 namespace DailyReflection.Services;
 
 /// <summary>
-/// Service for managing application theme state with instant updates
+/// Service for managing application theme (Light/Dark mode)
 /// </summary>
 public class ThemeService : IThemeService
 {
-    private bool _isDarkMode;
-    
-    /// <summary>
-    /// Gets the current theme mode
-    /// </summary>
-    public bool IsDarkMode
+    private readonly IDbContextFactory<JournalDbContext> _contextFactory;
+    private bool _isDarkMode = false;
+    private UserThemePreferences? _currentPreferences;
+
+    public event Action? OnThemeChanged;
+
+    public bool IsDarkMode => _isDarkMode;
+
+    public ThemeService(IDbContextFactory<JournalDbContext> contextFactory)
     {
-        get => _isDarkMode;
-        private set
+        _contextFactory = contextFactory;
+        LoadThemePreferences();
+    }
+
+    public void SetTheme(bool isDark)
+    {
+        _isDarkMode = isDark;
+        OnThemeChanged?.Invoke();
+        System.Diagnostics.Debug.WriteLine($"?? Theme changed to: {(isDark ? "Dark" : "Light")}");
+    }
+
+    public void ToggleTheme()
+    {
+        SetTheme(!_isDarkMode);
+    }
+
+    public MudTheme GetCurrentTheme()
+    {
+        if (_currentPreferences != null && _currentPreferences.PresetTheme == "Custom")
         {
-            if (_isDarkMode != value)
+            return GenerateCustomTheme(_currentPreferences);
+        }
+        
+        return GetPresetTheme(_currentPreferences?.PresetTheme ?? "Default");
+    }
+
+    public async Task<UserThemePreferences> GetThemePreferencesAsync()
+    {
+        try
+        {
+            await using var context = await _contextFactory.CreateDbContextAsync();
+            var preferences = await context.ThemePreferences.FirstOrDefaultAsync();
+            
+            if (preferences == null)
             {
-                _isDarkMode = value;
-                
-                // Save to preferences
-                Preferences.Set("AppTheme", value ? "dark" : "light");
-                
-                // Notify subscribers
-                OnThemeChanged?.Invoke();
-                
-                System.Diagnostics.Debug.WriteLine($"?? Theme changed to: {(value ? "Dark ??" : "Light ??")}");
+                // Create default preferences
+                preferences = new UserThemePreferences();
+                context.ThemePreferences.Add(preferences);
+                await context.SaveChangesAsync();
             }
+            
+            _currentPreferences = preferences;
+            _isDarkMode = preferences.IsDarkMode;
+            
+            return preferences;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? Error loading theme preferences: {ex.Message}");
+            return new UserThemePreferences();
         }
     }
 
-    /// <summary>
-    /// Event fired when theme changes
-    /// </summary>
-    public event Action? OnThemeChanged;
-
-    /// <summary>
-    /// Constructor - loads saved theme on initialization
-    /// </summary>
-    public ThemeService()
+    public async Task SaveThemePreferencesAsync(UserThemePreferences preferences)
     {
-        LoadSavedTheme();
+        try
+        {
+            await using var context = await _contextFactory.CreateDbContextAsync();
+            
+            var existing = await context.ThemePreferences.FirstOrDefaultAsync();
+            
+            if (existing != null)
+            {
+                // Update existing
+                existing.PrimaryColor = preferences.PrimaryColor;
+                existing.SecondaryColor = preferences.SecondaryColor;
+                existing.AccentColor = preferences.AccentColor;
+                existing.IsDarkMode = preferences.IsDarkMode;
+                existing.PresetTheme = preferences.PresetTheme;
+                existing.BackgroundColor = preferences.BackgroundColor;
+                existing.TextColor = preferences.TextColor;
+                existing.SurfaceColor = preferences.SurfaceColor;
+                existing.LastModified = DateTime.Now;
+                
+                context.ThemePreferences.Update(existing);
+            }
+            else
+            {
+                // Create new
+                preferences.LastModified = DateTime.Now;
+                context.ThemePreferences.Add(preferences);
+            }
+            
+            await context.SaveChangesAsync();
+            
+            _currentPreferences = preferences;
+            _isDarkMode = preferences.IsDarkMode;
+            
+            OnThemeChanged?.Invoke();
+            
+            System.Diagnostics.Debug.WriteLine($"? Theme preferences saved: {preferences.PresetTheme}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? Error saving theme preferences: {ex.Message}");
+            throw;
+        }
     }
 
-    /// <summary>
-    /// Toggle between dark and light mode
-    /// </summary>
-    public void ToggleTheme()
+    public MudTheme GenerateCustomTheme(UserThemePreferences preferences)
     {
-        IsDarkMode = !IsDarkMode;
-        System.Diagnostics.Debug.WriteLine($"?? Theme toggled via navbar");
+        return new MudTheme
+        {
+            PaletteLight = new PaletteLight
+            {
+                Primary = preferences.PrimaryColor,
+                Secondary = preferences.SecondaryColor,
+                Tertiary = preferences.AccentColor,
+                AppbarBackground = preferences.PrimaryColor,
+                Background = preferences.BackgroundColor,
+                Surface = preferences.SurfaceColor,
+                TextPrimary = preferences.TextColor
+            },
+            PaletteDark = new PaletteDark
+            {
+                Primary = preferences.PrimaryColor,
+                Secondary = preferences.SecondaryColor,
+                Tertiary = preferences.AccentColor,
+                AppbarBackground = preferences.PrimaryColor,
+                Background = "#1e1e1e",
+                Surface = "#2d2d30",
+                TextPrimary = "#ffffff"
+            }
+        };
     }
 
-    /// <summary>
-    /// Set theme explicitly
-    /// </summary>
-    public void SetTheme(bool isDarkMode)
+    private void LoadThemePreferences()
     {
-        IsDarkMode = isDarkMode;
+        Task.Run(async () =>
+        {
+            await GetThemePreferencesAsync();
+        });
     }
 
-    /// <summary>
-    /// Load saved theme preference from storage
-    /// </summary>
-    public void LoadSavedTheme()
+    private MudTheme GetPresetTheme(string presetName)
     {
-        var savedTheme = Preferences.Get("AppTheme", "light");
-        _isDarkMode = savedTheme == "dark";
-        System.Diagnostics.Debug.WriteLine($"?? Loaded saved theme: {savedTheme} ({(_isDarkMode ? "Dark" : "Light")})");
+        return presetName switch
+        {
+            "Cafe" => new MudTheme
+            {
+                PaletteLight = new PaletteLight
+                {
+                    Primary = "#8B6F47",
+                    Secondary = "#D4A574",
+                    Tertiary = "#C19A6B",
+                    AppbarBackground = "#8B6F47"
+                },
+                PaletteDark = new PaletteDark
+                {
+                    Primary = "#8B6F47",
+                    Secondary = "#D4A574",
+                    Tertiary = "#C19A6B",
+                    AppbarBackground = "#8B6F47"
+                }
+            },
+            "Ocean" => new MudTheme
+            {
+                PaletteLight = new PaletteLight
+                {
+                    Primary = "#006994",
+                    Secondary = "#00A9CE",
+                    Tertiary = "#1BA0D8",
+                    AppbarBackground = "#006994"
+                },
+                PaletteDark = new PaletteDark
+                {
+                    Primary = "#006994",
+                    Secondary = "#00A9CE",
+                    Tertiary = "#1BA0D8",
+                    AppbarBackground = "#006994"
+                }
+            },
+            "Forest" => new MudTheme
+            {
+                PaletteLight = new PaletteLight
+                {
+                    Primary = "#2D5016",
+                    Secondary = "#4E7C31",
+                    Tertiary = "#7CB342",
+                    AppbarBackground = "#2D5016"
+                },
+                PaletteDark = new PaletteDark
+                {
+                    Primary = "#2D5016",
+                    Secondary = "#4E7C31",
+                    Tertiary = "#7CB342",
+                    AppbarBackground = "#2D5016"
+                }
+            },
+            "Sunset" => new MudTheme
+            {
+                PaletteLight = new PaletteLight
+                {
+                    Primary = "#FF6F00",
+                    Secondary = "#FF9800",
+                    Tertiary = "#FFC107",
+                    AppbarBackground = "#FF6F00"
+                },
+                PaletteDark = new PaletteDark
+                {
+                    Primary = "#FF6F00",
+                    Secondary = "#FF9800",
+                    Tertiary = "#FFC107",
+                    AppbarBackground = "#FF6F00"
+                }
+            },
+            "Lavender" => new MudTheme
+            {
+                PaletteLight = new PaletteLight
+                {
+                    Primary = "#7E57C2",
+                    Secondary = "#9575CD",
+                    Tertiary = "#BA68C8",
+                    AppbarBackground = "#7E57C2"
+                },
+                PaletteDark = new PaletteDark
+                {
+                    Primary = "#7E57C2",
+                    Secondary = "#9575CD",
+                    Tertiary = "#BA68C8",
+                    AppbarBackground = "#7E57C2"
+                }
+            },
+            _ => new MudTheme() // Default MudBlazor theme
+        };
     }
 }

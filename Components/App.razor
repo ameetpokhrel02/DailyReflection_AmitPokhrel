@@ -3,88 +3,43 @@
 @inject IThemeService ThemeService
 @implements IDisposable
 
-<MudThemeProvider @ref="_mudThemeProvider" Theme="@_customTheme" @bind-IsDarkMode="@_isDarkMode" />
-<MudPopoverProvider />
-<MudDialogProvider />
-<MudSnackbarProvider />
-
-<Router AppAssembly="typeof(MauiProgram).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
-    </Found>
-    <NotFound>
-        <LayoutView Layout="typeof(Layout.MainLayout)">
-            <div style="text-align: center; padding: 4rem;">
-                <MudIcon Icon="@Icons.Material.Filled.ErrorOutline" Style="font-size: 4rem; color: #999;" />
-                <h1 style="font-size: 2rem; margin-top: 1rem;">404 - Page Not Found</h1>
-                <p style="color: #666; margin-top: 0.5rem;">The page you're looking for doesn't exist.</p>
-                <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary" Style="margin-top: 2rem;">
-                    Go to Home
-                </MudButton>
-            </div>
-        </LayoutView>
-    </NotFound>
-</Router>
+<CascadingAuthenticationState>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <MudThemeProvider Theme="@_themeService.GetCurrentTheme()" @bind-IsDarkMode="@_isDarkMode" />
+            <MudPopoverProvider />
+            <MudDialogProvider />
+            <MudSnackbarProvider />
+            <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <PageTitle>Not found</PageTitle>
+            <LayoutView Layout="@typeof(MainLayout)">
+                <p role="alert">Sorry, there's nothing at this address.</p>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
 
 @code {
-    private MudThemeProvider? _mudThemeProvider;
-    private bool _isDarkMode;
-    
-    private MudTheme _customTheme = new MudTheme()
-    {
-        PaletteLight = new PaletteLight()
-        {
-            Primary = "#5b7ce8",
-            Secondary = "#26c6da",
-            AppbarBackground = "#ffffff",
-            Background = "#fafafa",
-            Surface = "#ffffff",
-            DrawerBackground = "#ffffff",
-            DrawerText = "rgba(0,0,0, 0.7)",
-            TextPrimary = "#1a1a1a",
-            TextSecondary = "#666666",
-            Black = "#1a1a1a",
-            White = "#ffffff"
-        },
-        PaletteDark = new PaletteDark()
-        {
-            Primary = "#7b9cff",
-            Secondary = "#4dd0e1",
-            AppbarBackground = "#1a1a1a",
-            Background = "#121212",
-            Surface = "#1e1e1e",
-            DrawerBackground = "#1a1a1a",
-            DrawerText = "rgba(255,255,255, 0.7)",
-            TextPrimary = "#ffffff",
-            TextSecondary = "#b0b0b0",
-            Black = "#000000",
-            White = "#ffffff"
-        }
-    };
+    [Inject] private IThemeService _themeService { get; set; } = default!;
+    private bool _isDarkMode = false;
 
     protected override void OnInitialized()
     {
-        // Subscribe to theme changes
-        ThemeService.OnThemeChanged += OnThemeChanged;
-        
-        // Load initial theme from service
-        _isDarkMode = ThemeService.IsDarkMode;
-        
-        System.Diagnostics.Debug.WriteLine($"?? App initialized with theme: {(_isDarkMode ? "Dark" : "Light")}");
+        _isDarkMode = _themeService.IsDarkMode;
+        _themeService.OnThemeChanged += OnThemeChanged;
     }
 
     private void OnThemeChanged()
     {
-        // Update local state when theme changes
-        _isDarkMode = ThemeService.IsDarkMode;
+        _isDarkMode = _themeService.IsDarkMode;
         InvokeAsync(StateHasChanged);
-        System.Diagnostics.Debug.WriteLine($"?? App re-rendered with theme: {(_isDarkMode ? "Dark" : "Light")}");
     }
 
     public void Dispose()
     {
-        // Unsubscribe from theme changes
-        ThemeService.OnThemeChanged -= OnThemeChanged;
+        _themeService.OnThemeChanged -= OnThemeChanged;
     }
 }
