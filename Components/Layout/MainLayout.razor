@@ -1,7 +1,9 @@
 ﻿@inherits LayoutComponentBase
 @using DailyReflection.Services
 @inject IAuthenticationService AuthService
+@inject IThemeService ThemeService
 @inject NavigationManager Navigation
+@implements IDisposable
 
 @if (isLoading)
 {
@@ -54,6 +56,15 @@ else if (AuthService.IsAuthenticated)
             </div>
 
             <div class="navbar-actions">
+                <!-- ⭐ NEW: Theme Toggle Button -->
+                <MudTooltip Text="@(ThemeService.IsDarkMode ? "Switch to Light Mode ☀️" : "Switch to Dark Mode ��")">
+                    <MudIconButton Icon="@(ThemeService.IsDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" 
+                                   Color="Color.Default" 
+                                   OnClick="ToggleTheme"
+                                   Class="theme-toggle-btn"
+                                   Title="Toggle Theme" />
+                </MudTooltip>
+                
                 <MudIconButton Icon="@Icons.Material.Filled.Notifications" 
                                Color="Color.Default" 
                                Edge="Edge.End"
@@ -93,6 +104,9 @@ else
         currentUrl = Navigation.Uri;
         Navigation.LocationChanged += OnLocationChanged;
 
+        // Subscribe to theme changes
+        ThemeService.OnThemeChanged += OnThemeChanged;
+
         if (!AuthService.IsAuthenticated && !currentUrl.Contains("/login"))
         {
             Navigation.NavigateTo("/login", false);
@@ -107,6 +121,17 @@ else
         InvokeAsync(StateHasChanged);
     }
 
+    private void OnThemeChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleTheme()
+    {
+        ThemeService.ToggleTheme();
+        System.Diagnostics.Debug.WriteLine($"🎨 Theme toggled from navbar to: {(ThemeService.IsDarkMode ? "Dark" : "Light")}");
+    }
+
     private void Logout()
     {
         AuthService.SetAuthenticated(false);
@@ -116,6 +141,7 @@ else
     public void Dispose()
     {
         Navigation.LocationChanged -= OnLocationChanged;
+        ThemeService.OnThemeChanged -= OnThemeChanged;
     }
 }
 
@@ -130,21 +156,23 @@ else
         display: flex;
         flex-direction: column;
         min-height: 100vh;
-        background: #fafafa;
+        background: var(--mud-palette-background);
+        transition: background-color 0.3s ease;
     }
 
     .top-navbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: white;
-        border-bottom: 2px solid #e0e0e0;
+        background: var(--mud-palette-surface);
+        border-bottom: 2px solid var(--mud-palette-divider);
         padding: 0 2rem;
         height: 64px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         position: sticky;
         top: 0;
         z-index: 1000;
+        transition: all 0.3s ease;
     }
 
     .navbar-brand {
@@ -153,12 +181,14 @@ else
         gap: 0.75rem;
         font-size: 1.25rem;
         font-weight: 600;
-        color: #1a1a1a;
+        color: var(--mud-palette-text-primary);
+        transition: color 0.3s ease;
     }
 
     .brand-icon {
         font-size: 1.75rem;
-        color: #5b7ce8;
+        color: var(--mud-palette-primary);
+        transition: color 0.3s ease;
     }
 
     .navbar-links {
@@ -174,21 +204,21 @@ else
         align-items: center;
         gap: 0.5rem;
         padding: 0.625rem 1.25rem;
-        color: #666;
+        color: var(--mud-palette-text-secondary);
         text-decoration: none;
         border-radius: 6px;
         font-weight: 500;
         font-size: 0.9375rem;
-        transition: all 0.2s;
+        transition: all 0.3s ease;
     }
 
     .nav-link:hover {
-        background: #f5f5f5;
-        color: #1a1a1a;
+        background: var(--mud-palette-action-default-hover);
+        color: var(--mud-palette-text-primary);
     }
 
     .nav-link.active {
-        background: #1a1a1a;
+        background: var(--mud-palette-primary);
         color: white;
     }
 
@@ -206,9 +236,23 @@ else
         gap: 0.25rem;
     }
 
+    /* ⭐ Theme Toggle Button Animation */
+    .theme-toggle-btn {
+        transition: transform 0.4s ease, color 0.3s ease !important;
+    }
+
+    .theme-toggle-btn:hover {
+        transform: rotate(180deg);
+    }
+
+    .theme-toggle-btn:active {
+        transform: rotate(180deg) scale(0.9);
+    }
+
     .main-content {
         flex: 1;
         overflow-y: auto;
+        transition: background-color 0.3s ease;
     }
 
     .content-wrapper {
@@ -222,7 +266,8 @@ else
         justify-content: center;
         align-items: center;
         min-height: 100vh;
-        background: #fafafa;
+        background: var(--mud-palette-background);
+        transition: background-color 0.3s ease;
     }
 
     .loading-content {
@@ -231,8 +276,9 @@ else
 
     .loading-content p {
         margin-top: 1rem;
-        color: #666;
+        color: var(--mud-palette-text-secondary);
         font-size: 1rem;
+        transition: color 0.3s ease;
     }
 </style>
 

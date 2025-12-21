@@ -1,5 +1,7 @@
 @using MudBlazor
-@inject IServiceProvider ServiceProvider
+@using DailyReflection.Services
+@inject IThemeService ThemeService
+@implements IDisposable
 
 <MudThemeProvider @ref="_mudThemeProvider" Theme="@_customTheme" @bind-IsDarkMode="@_isDarkMode" />
 <MudPopoverProvider />
@@ -61,27 +63,28 @@
         }
     };
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        // Load theme preference from storage
-        var savedTheme = Preferences.Get("AppTheme", "light");
-        _isDarkMode = savedTheme == "dark";
+        // Subscribe to theme changes
+        ThemeService.OnThemeChanged += OnThemeChanged;
         
-        System.Diagnostics.Debug.WriteLine($"?? Theme loaded: {savedTheme} (IsDarkMode: {_isDarkMode})");
+        // Load initial theme from service
+        _isDarkMode = ThemeService.IsDarkMode;
+        
+        System.Diagnostics.Debug.WriteLine($"?? App initialized with theme: {(_isDarkMode ? "Dark" : "Light")}");
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private void OnThemeChanged()
     {
-        if (firstRender && _mudThemeProvider != null)
-        {
-            await _mudThemeProvider.WatchSystemPreference(OnSystemPreferenceChanged);
-            StateHasChanged();
-        }
+        // Update local state when theme changes
+        _isDarkMode = ThemeService.IsDarkMode;
+        InvokeAsync(StateHasChanged);
+        System.Diagnostics.Debug.WriteLine($"?? App re-rendered with theme: {(_isDarkMode ? "Dark" : "Light")}");
     }
 
-    private async Task OnSystemPreferenceChanged(bool newValue)
+    public void Dispose()
     {
-        _isDarkMode = newValue;
-        StateHasChanged();
+        // Unsubscribe from theme changes
+        ThemeService.OnThemeChanged -= OnThemeChanged;
     }
 }

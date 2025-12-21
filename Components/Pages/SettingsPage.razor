@@ -1,7 +1,9 @@
 ﻿@page "/settings"
 @using DailyReflection.Services
 @inject IAuthenticationService AuthService
+@inject IThemeService ThemeService
 @inject NavigationManager Navigation
+@implements IDisposable
 
 <MudContainer MaxWidth="MaxWidth.Large">
     <MudText Typo="Typo.h4" Class="mb-4">
@@ -55,14 +57,14 @@
                     Appearance
                 </MudText>
 
-                <MudSelect @bind-Value="theme" 
+                <MudSelect Value="@theme" 
                            Label="Theme" 
                            Variant="Variant.Outlined"
                            T="string"
-                           Class="mb-3">
+                           Class="mb-3"
+                           ValueChanged="OnThemeChanged">
                     <MudSelectItem T="string" Value="@("light")">☀️ Light</MudSelectItem>
                     <MudSelectItem T="string" Value="@("dark")">🌙 Dark</MudSelectItem>
-                    <MudSelectItem T="string" Value="@("auto")">🔄 Auto</MudSelectItem>
                 </MudSelect>
 
                 <MudSelect @bind-Value="fontSize" 
@@ -76,7 +78,7 @@
                 </MudSelect>
 
                 <MudAlert Severity="Severity.Success" Dense="true">
-                    ✅ Theme toggle is fully functional! Change theme and restart app to see changes.
+                    ✅ Theme changes instantly! You can also use the ☀️/🌙 button in the navbar.
                 </MudAlert>
             </MudPaper>
         </MudItem>
@@ -309,6 +311,34 @@
     private bool isResetting = false;
 
     private DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
+
+    protected override void OnInitialized()
+    {
+        // Load current theme from service
+        theme = ThemeService.IsDarkMode ? "dark" : "light";
+        
+        // Subscribe to theme changes
+        ThemeService.OnThemeChanged += OnThemeServiceChanged;
+    }
+
+    private void OnThemeServiceChanged()
+    {
+        // Update local theme when changed from navbar
+        theme = ThemeService.IsDarkMode ? "dark" : "light";
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void OnThemeChanged(string newTheme)
+    {
+        theme = newTheme;
+        ThemeService.SetTheme(newTheme == "dark");
+        System.Diagnostics.Debug.WriteLine($"🎨 Theme changed from Settings page to: {newTheme}");
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= OnThemeServiceChanged;
+    }
 
     private void OpenChangePinDialog()
     {
