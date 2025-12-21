@@ -39,6 +39,7 @@ public static class MauiProgram
         builder.Services.AddScoped<IJournalEntryService, JournalEntryService>();
         builder.Services.AddSingleton<IAuthenticationService, AuthenticationService>();
         builder.Services.AddSingleton<IThemeService, ThemeService>(); // ⭐ NEW: Theme Service for instant theme switching
+        builder.Services.AddScoped<IPdfExportService, PdfExportService>(); // ⭐ NEW: PDF Export Service
 
         // 🔹 ViewModels - MVVM Architecture
         builder.Services.AddTransient<HomeViewModel>();

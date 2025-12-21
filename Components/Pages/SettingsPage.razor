@@ -2,6 +2,8 @@
 @using DailyReflection.Services
 @inject IAuthenticationService AuthService
 @inject IThemeService ThemeService
+@inject IPdfExportService PdfService
+@inject IJournalEntryService JournalService
 @inject NavigationManager Navigation
 @implements IDisposable
 
@@ -83,6 +85,49 @@
             </MudPaper>
         </MudItem>
 
+        <!-- PDF Export Section (REPLACE Data Management) -->
+        <MudItem xs="12">
+            <MudPaper Class="pa-6" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Filled.PictureAsPdf" Class="mr-2" />
+                    📄 PDF Export
+                </MudText>
+
+                <MudStack Spacing="3">
+                    <MudButton Variant="Variant.Filled" 
+                               Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Download"
+                               OnClick="ExportAllEntries"
+                               Disabled="@_isExporting"
+                               FullWidth="true">
+                        @if (_isExporting)
+                        {
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                            <span>Exporting...</span>
+                        }
+                        else
+                        {
+                            <span>Export All Entries as PDF</span>
+                        }
+                    </MudButton>
+                    
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Secondary"
+                               StartIcon="@Icons.Material.Filled.DateRange"
+                               OnClick="OpenDateRangeExportDialog"
+                               Disabled="@_isExporting"
+                               FullWidth="true">
+                        Export Date Range
+                    </MudButton>
+                    
+                    @if (!string.IsNullOrEmpty(_exportMessage))
+                    {
+                        <MudAlert Severity="@_exportSeverity">@_exportMessage</MudAlert>
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
         <!-- Data Management -->
         <MudItem xs="12">
             <MudPaper Class="pa-6" Elevation="2">
@@ -93,17 +138,10 @@
 
                 <MudStack Row Spacing="3" Class="mb-3">
                     <MudButton Variant="Variant.Outlined" 
-                               Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.Download"
-                               OnClick="ExportData">
-                        Export as PDF
-                    </MudButton>
-
-                    <MudButton Variant="Variant.Outlined" 
                                Color="Color.Secondary"
                                StartIcon="@Icons.Material.Filled.Backup"
                                OnClick="BackupData">
-                        Backup Data
+                        Backup Data (JSON)
                     </MudButton>
 
                     <MudButton Variant="Variant.Outlined" 
@@ -114,8 +152,8 @@
                     </MudButton>
                 </MudStack>
 
-                <MudAlert Severity="Severity.Warning" Dense="true">
-                    Data management features coming in Milestone 3
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    ✅ PDF Export is now available! Backup/Restore coming soon.
                 </MudAlert>
             </MudPaper>
         </MudItem>
@@ -288,6 +326,50 @@
     </DialogActions>
 </MudDialog>
 
+<!-- Date Range Export Dialog -->
+<MudDialog @bind-Visible="_showDateRangeDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.DateRange" Class="mr-2" />
+            Export Date Range
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudDatePicker @bind-Date="_startDate" 
+                           Label="Start Date"
+                           Variant="Variant.Outlined"
+                           MaxDate="DateTime.Today"
+                           DateFormat="dd/MM/yyyy" />
+            
+            <MudDatePicker @bind-Date="_endDate" 
+                           Label="End Date"
+                           Variant="Variant.Outlined"
+                           MaxDate="DateTime.Today"
+                           MinDate="_startDate"
+                           DateFormat="dd/MM/yyyy" />
+            
+            @if (!string.IsNullOrEmpty(_dateRangeError))
+            {
+                <MudAlert Severity="Severity.Error">@_dateRangeError</MudAlert>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CancelDateRangeExport">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="ExportDateRange" Disabled="@_isExporting">
+            @if (_isExporting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Export</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
 @code {
     private bool autoLock = false;
     private string theme = "light";
@@ -309,6 +391,17 @@
     private string confirmationText = string.Empty;
     private string resetError = string.Empty;
     private bool isResetting = false;
+
+    // PDF Export variables
+    private bool _isExporting = false;
+    private string _exportMessage = string.Empty;
+    private Severity _exportSeverity = Severity.Success;
+    
+    // Date Range Export
+    private bool _showDateRangeDialog = false;
+    private DateTime? _startDate;
+    private DateTime? _endDate;
+    private string _dateRangeError = string.Empty;
 
     private DialogOptions dialogOptions = new() { MaxWidth = MaxWidth.Small, FullWidth = true };
 
@@ -477,21 +570,132 @@
         }
     }
 
+    private async Task ExportAllEntries()
+    {
+        try
+        {
+            _isExporting = true;
+            _exportMessage = string.Empty;
+            StateHasChanged();
+            
+            var entries = await JournalService.GetEntriesAsync(
+                DateOnly.MinValue,
+                DateOnly.FromDateTime(DateTime.Today));
+            
+            if (!entries.Any())
+            {
+                _exportMessage = "No entries to export";
+                _exportSeverity = Severity.Warning;
+                return;
+            }
+            
+            var pdfData = await PdfService.ExportAllEntriesAsync(entries);
+            var fileName = $"DailyReflection_Export_{DateTime.Now:yyyy-MM-dd_HHmmss}.pdf";
+            var filePath = await PdfService.SavePdfToFileAsync(pdfData, fileName);
+            
+            _exportMessage = $"✅ Exported {entries.Count} entries to: {filePath}";
+            _exportSeverity = Severity.Success;
+            
+            System.Diagnostics.Debug.WriteLine($"✅ PDF exported: {filePath}");
+        }
+        catch (Exception ex)
+        {
+            _exportMessage = $"Export failed: {ex.Message}";
+            _exportSeverity = Severity.Error;
+            System.Diagnostics.Debug.WriteLine($"❌ Export error: {ex.Message}");
+        }
+        finally
+        {
+            _isExporting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OpenDateRangeExportDialog()
+    {
+        _showDateRangeDialog = true;
+        _startDate = DateTime.Today.AddMonths(-1);
+        _endDate = DateTime.Today;
+        _dateRangeError = string.Empty;
+    }
+
+    private void CancelDateRangeExport()
+    {
+        _showDateRangeDialog = false;
+        _startDate = null;
+        _endDate = null;
+        _dateRangeError = string.Empty;
+    }
+
+    private async Task ExportDateRange()
+    {
+        try
+        {
+            _isExporting = true;
+            _dateRangeError = string.Empty;
+            StateHasChanged();
+            
+            if (!_startDate.HasValue || !_endDate.HasValue)
+            {
+                _dateRangeError = "Please select both start and end dates";
+                return;
+            }
+            
+            if (_startDate > _endDate)
+            {
+                _dateRangeError = "Start date must be before end date";
+                return;
+            }
+            
+            var start = DateOnly.FromDateTime(_startDate.Value);
+            var end = DateOnly.FromDateTime(_endDate.Value);
+            
+            var entries = await JournalService.GetEntriesAsync(start, end);
+            
+            if (!entries.Any())
+            {
+                _dateRangeError = "No entries found in selected date range";
+                return;
+            }
+            
+            var pdfData = await PdfService.ExportDateRangeAsync(start, end, entries);
+            var fileName = $"DailyReflection_Export_{start:yyyy-MM-dd}_to_{end:yyyy-MM-dd}.pdf";
+            var filePath = await PdfService.SavePdfToFileAsync(pdfData, fileName);
+            
+            _exportMessage = $"✅ Exported {entries.Count} entries from {start:MMM dd, yyyy} to {end:MMM dd, yyyy}. File saved to: {filePath}";
+            _exportSeverity = Severity.Success;
+            
+            _showDateRangeDialog = false;
+            
+            System.Diagnostics.Debug.WriteLine($"✅ PDF exported: {filePath}");
+        }
+        catch (Exception ex)
+        {
+            _dateRangeError = $"Export failed: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine($"❌ Export error: {ex.Message}");
+        }
+        finally
+        {
+            _isExporting = false;
+            StateHasChanged();
+        }
+    }
+
     private async Task ExportData()
     {
-        // TODO: Implement PDF export in Milestone 3
-        await Task.CompletedTask;
+        // Redirect to ExportAllEntries
+        await ExportAllEntries();
     }
 
     private async Task BackupData()
     {
-        // TODO: Implement data backup in Milestone 3
+        // TODO: Implement JSON backup in next update
         await Task.CompletedTask;
     }
 
     private async Task DeleteAllData()
     {
-        // TODO: Implement data deletion with confirmation in Milestone 3
+        // TODO: Implement with confirmation dialog
         await Task.CompletedTask;
     }
 }
