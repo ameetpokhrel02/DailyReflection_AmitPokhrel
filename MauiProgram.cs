@@ -9,6 +9,10 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        // ⭐ Configure QuestPDF License (Community License for non-commercial use)
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+        System.Diagnostics.Debug.WriteLine("✅ QuestPDF Community License configured");
+        
         var builder = MauiApp.CreateBuilder();
 
         builder

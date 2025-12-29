@@ -23,7 +23,12 @@ public interface IPdfExportService
     Task<byte[]> ExportAllEntriesAsync(List<JournalEntry> entries);
     
     /// <summary>
-    /// Save PDF data to file in Documents folder
+    /// Save PDF data to file in Documents folder (default location)
     /// </summary>
     Task<string> SavePdfToFileAsync(byte[] pdfData, string fileName);
+    
+    /// <summary>
+    /// Save PDF data to user-chosen location using file picker
+    /// </summary>
+    Task<string?> SavePdfWithPickerAsync(byte[] pdfData, string defaultFileName);
 }

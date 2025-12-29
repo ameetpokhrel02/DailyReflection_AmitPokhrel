@@ -1,0 +1,363 @@
+@inject IJSRuntime JS
+
+@* Markdown Editor Toolbar Component *@
+
+<MudPaper Class="pa-2 mb-2" Elevation="1" Style="border-radius: 8px;">
+    <MudStack Row Spacing="1" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+        
+        <!-- Bold Button -->
+        <MudTooltip Text="Bold (Ctrl+B)">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatBold" 
+                           Size="Size.Small" 
+                           OnClick="InsertBold"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Italic Button -->
+        <MudTooltip Text="Italic (Ctrl+I)">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatItalic" 
+                           Size="Size.Small" 
+                           OnClick="InsertItalic"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Underline Button -->
+        <MudTooltip Text="Underline">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatUnderlined" 
+                           Size="Size.Small" 
+                           OnClick="InsertUnderline"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <MudDivider Vertical="true" FlexItem="true" Class="mx-1" Style="height: 24px;" />
+        
+        <!-- Heading 1 Button -->
+        <MudTooltip Text="Heading 1">
+            <MudButton Variant="Variant.Text" 
+                       Size="Size.Small" 
+                       OnClick="InsertH1"
+                       Style="min-width: 40px; font-weight: bold; font-size: 16px;">
+                H1
+            </MudButton>
+        </MudTooltip>
+        
+        <!-- Heading 2 Button -->
+        <MudTooltip Text="Heading 2">
+            <MudButton Variant="Variant.Text" 
+                       Size="Size.Small" 
+                       OnClick="InsertH2"
+                       Style="min-width: 40px; font-weight: bold; font-size: 14px;">
+                H2
+            </MudButton>
+        </MudTooltip>
+        
+        <!-- Heading 3 Button -->
+        <MudTooltip Text="Heading 3">
+            <MudButton Variant="Variant.Text" 
+                       Size="Size.Small" 
+                       OnClick="InsertH3"
+                       Style="min-width: 40px; font-weight: bold; font-size: 12px;">
+                H3
+            </MudButton>
+        </MudTooltip>
+        
+        <MudDivider Vertical="true" FlexItem="true" Class="mx-1" Style="height: 24px;" />
+        
+        <!-- Bullet List Button -->
+        <MudTooltip Text="Bullet List">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatListBulleted" 
+                           Size="Size.Small" 
+                           OnClick="InsertBulletList"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Numbered List Button -->
+        <MudTooltip Text="Numbered List">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatListNumbered" 
+                           Size="Size.Small" 
+                           OnClick="InsertNumberedList"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <MudDivider Vertical="true" FlexItem="true" Class="mx-1" Style="height: 24px;" />
+        
+        <!-- Quote Button -->
+        <MudTooltip Text="Quote">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatQuote" 
+                           Size="Size.Small" 
+                           OnClick="InsertQuote"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Code Button -->
+        <MudTooltip Text="Code">
+            <MudIconButton Icon="@Icons.Material.Filled.Code" 
+                           Size="Size.Small" 
+                           OnClick="InsertCode"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Link Button -->
+        <MudTooltip Text="Insert Link">
+            <MudIconButton Icon="@Icons.Material.Filled.Link" 
+                           Size="Size.Small" 
+                           OnClick="InsertLink"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <MudDivider Vertical="true" FlexItem="true" Class="mx-1" Style="height: 24px;" />
+        
+        <!-- Strikethrough Button -->
+        <MudTooltip Text="Strikethrough">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatStrikethrough" 
+                           Size="Size.Small" 
+                           OnClick="InsertStrikethrough"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <!-- Horizontal Rule Button -->
+        <MudTooltip Text="Horizontal Line">
+            <MudIconButton Icon="@Icons.Material.Filled.HorizontalRule" 
+                           Size="Size.Small" 
+                           OnClick="InsertHorizontalRule"
+                           Color="Color.Default" />
+        </MudTooltip>
+        
+        <MudSpacer />
+        
+        <!-- Undo Button -->
+        <MudTooltip Text="Undo (Ctrl+Z)">
+            <MudIconButton Icon="@Icons.Material.Filled.Undo" 
+                           Size="Size.Small" 
+                           OnClick="Undo"
+                           Color="Color.Default" 
+                           Disabled="@(!CanUndo)" />
+        </MudTooltip>
+        
+        <!-- Redo Button -->
+        <MudTooltip Text="Redo (Ctrl+Y)">
+            <MudIconButton Icon="@Icons.Material.Filled.Redo" 
+                           Size="Size.Small" 
+                           OnClick="Redo"
+                           Color="Color.Default" 
+                           Disabled="@(!CanRedo)" />
+        </MudTooltip>
+        
+        <!-- Clear Formatting Button -->
+        <MudTooltip Text="Clear Formatting">
+            <MudIconButton Icon="@Icons.Material.Filled.FormatClear" 
+                           Size="Size.Small" 
+                           OnClick="ClearFormatting"
+                           Color="Color.Error" />
+        </MudTooltip>
+        
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter]
+    public string Content { get; set; } = string.Empty;
+    
+    [Parameter]
+    public EventCallback<string> ContentChanged { get; set; }
+    
+    [Parameter]
+    public string TextAreaId { get; set; } = "content-textarea";
+    
+    private Stack<string> _undoStack = new();
+    private Stack<string> _redoStack = new();
+    
+    private bool CanUndo => _undoStack.Count > 0;
+    private bool CanRedo => _redoStack.Count > 0;
+    
+    protected override void OnParametersSet()
+    {
+        if (_undoStack.Count == 0 && !string.IsNullOrEmpty(Content))
+        {
+            _undoStack.Push(Content);
+        }
+    }
+    
+    // ? NEW: Wrap selected text with formatting
+    private async Task WrapSelection(string prefix, string suffix, string placeholder)
+    {
+        SaveToUndoStack();
+        
+        try
+        {
+            var newContent = await JS.InvokeAsync<string>(
+                "textEditorHelper.wrapSelection",
+                TextAreaId,
+                prefix,
+                suffix,
+                placeholder
+            );
+            
+            Content = newContent;
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? Error in WrapSelection: {ex.Message}");
+            // Fallback to old method if JS fails
+            await InsertFormatting(prefix, suffix, placeholder);
+        }
+    }
+    
+    // ? NEW: Insert at line start (for headings, lists)
+    private async Task InsertAtLineStart(string prefix, string placeholder)
+    {
+        SaveToUndoStack();
+        
+        try
+        {
+            var newContent = await JS.InvokeAsync<string>(
+                "textEditorHelper.insertAtLineStart",
+                TextAreaId,
+                prefix,
+                placeholder
+            );
+            
+            Content = newContent;
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? Error in InsertAtLineStart: {ex.Message}");
+            // Fallback to old method if JS fails
+            await InsertLineFormatting(prefix, placeholder);
+        }
+    }
+    
+    // Formatting methods using new JS approach
+    private async Task InsertBold() => await WrapSelection("**", "**", "bold text");
+    private async Task InsertItalic() => await WrapSelection("*", "*", "italic text");
+    private async Task InsertUnderline() => await WrapSelection("<u>", "</u>", "underlined text");
+    private async Task InsertCode() => await WrapSelection("`", "`", "code");
+    private async Task InsertStrikethrough() => await WrapSelection("~~", "~~", "strikethrough text");
+    
+    private async Task InsertH1() => await InsertAtLineStart("# ", "Heading 1");
+    private async Task InsertH2() => await InsertAtLineStart("## ", "Heading 2");
+    private async Task InsertH3() => await InsertAtLineStart("### ", "Heading 3");
+    private async Task InsertBulletList() => await InsertAtLineStart("- ", "List item");
+    private async Task InsertNumberedList() => await InsertAtLineStart("1. ", "List item");
+    private async Task InsertQuote() => await InsertAtLineStart("> ", "Quote text");
+    
+    private async Task InsertHorizontalRule() => await InsertLine("---");
+    
+    private async Task InsertLink()
+    {
+        SaveToUndoStack();
+        
+        try
+        {
+            var newContent = await JS.InvokeAsync<string>(
+                "textEditorHelper.wrapSelection",
+                TextAreaId,
+                "[",
+                "](https://example.com)",
+                "link text"
+            );
+            
+            Content = newContent;
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? Error in InsertLink: {ex.Message}");
+            // Fallback
+            var newLine = string.IsNullOrEmpty(Content) ? "" : "\n";
+            Content += $"{newLine}[link text](https://example.com)";
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+    }
+    
+    // Fallback methods (if JS fails)
+    private async Task InsertFormatting(string prefix, string suffix, string placeholder)
+    {
+        var newContent = Content + $"{prefix}{placeholder}{suffix}";
+        Content = newContent;
+        await ContentChanged.InvokeAsync(Content);
+        StateHasChanged();
+    }
+    
+    private async Task InsertLineFormatting(string prefix, string placeholder)
+    {
+        var newLine = string.IsNullOrEmpty(Content) ? "" : "\n";
+        var newContent = Content + $"{newLine}{prefix}{placeholder}";
+        Content = newContent;
+        await ContentChanged.InvokeAsync(Content);
+        StateHasChanged();
+    }
+    
+    private async Task InsertLine(string line)
+    {
+        SaveToUndoStack();
+        var newLine = string.IsNullOrEmpty(Content) ? "" : "\n\n";
+        var newContent = Content + $"{newLine}{line}\n\n";
+        Content = newContent;
+        await ContentChanged.InvokeAsync(Content);
+        StateHasChanged();
+    }
+    
+    private void SaveToUndoStack()
+    {
+        if (!string.IsNullOrEmpty(Content))
+        {
+            _undoStack.Push(Content);
+            _redoStack.Clear();
+        }
+    }
+    
+    private async Task Undo()
+    {
+        if (_undoStack.Count > 0)
+        {
+            _redoStack.Push(Content);
+            Content = _undoStack.Pop();
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+    }
+    
+    private async Task Redo()
+    {
+        if (_redoStack.Count > 0)
+        {
+            _undoStack.Push(Content);
+            Content = _redoStack.Pop();
+            await ContentChanged.InvokeAsync(Content);
+            StateHasChanged();
+        }
+    }
+    
+    private async Task ClearFormatting()
+    {
+        SaveToUndoStack();
+        var plainText = Content
+            .Replace("**", "")
+            .Replace("*", "")
+            .Replace("~~", "")
+            .Replace("`", "")
+            .Replace("<u>", "")
+            .Replace("</u>", "")
+            .Replace("# ", "")
+            .Replace("## ", "")
+            .Replace("### ", "")
+            .Replace("> ", "")
+            .Replace("- ", "")
+            .Replace("---", "");
+        
+        plainText = System.Text.RegularExpressions.Regex.Replace(plainText, @"^\d+\.\s", "", 
+            System.Text.RegularExpressions.RegexOptions.Multiline);
+        plainText = System.Text.RegularExpressions.Regex.Replace(plainText, @"\[([^\]]+)\]\([^\)]+\)", "$1");
+        
+        Content = plainText;
+        await ContentChanged.InvokeAsync(Content);
+        StateHasChanged();
+    }
+}

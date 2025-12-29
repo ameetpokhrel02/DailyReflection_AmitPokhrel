@@ -3,6 +3,7 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using DailyReflection.Data.Models;
 using PdfColors = QuestPDF.Helpers.Colors;
+using DailyReflection.Helpers;
 
 namespace DailyReflection.Services;
 
@@ -201,5 +202,33 @@ public class PdfExportService : IPdfExportService
         await File.WriteAllBytesAsync(filePath, pdfData);
         
         return filePath;
+    }
+    
+    public async Task<string?> SavePdfWithPickerAsync(byte[] pdfData, string defaultFileName)
+    {
+        try
+        {
+            // Create a temporary file first
+            var tempPath = Path.Combine(Path.GetTempPath(), defaultFileName);
+            await File.WriteAllBytesAsync(tempPath, pdfData);
+            
+            // Use MAUI FilePicker to let user choose save location
+            var result = await FileSaver.SaveAsync(defaultFileName, tempPath);
+            
+            // Clean up temp file
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
+            }
+            
+            return result;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"? File picker error: {ex.Message}");
+            
+            // Fallback to default location if file picker fails
+            return await SavePdfToFileAsync(pdfData, defaultFileName);
+        }
     }
 }

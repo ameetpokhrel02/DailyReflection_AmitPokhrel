@@ -97,7 +97,7 @@
             </MudPaper>
         </MudItem>
 
-        <!-- PDF Export Section (REPLACE Data Management) -->
+        <!-- PDF Export Section -->
         <MudItem xs="12">
             <MudPaper Class="pa-6" Elevation="2">
                 <MudText Typo="Typo.h6" Class="mb-4">
@@ -106,36 +106,84 @@
                 </MudText>
 
                 <MudStack Spacing="3">
-                    <MudButton Variant="Variant.Filled" 
-                               Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.Download"
-                               OnClick="ExportAllEntries"
-                               Disabled="@_isExporting"
-                               FullWidth="true">
-                        @if (_isExporting)
-                        {
-                            <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
-                            <span>Exporting...</span>
-                        }
-                        else
-                        {
-                            <span>Export All Entries as PDF</span>
-                        }
-                    </MudButton>
+                    <!-- Quick Export (Default Location) -->
+                    <MudText Typo="Typo.subtitle2" Class="mb-2">
+                        <MudIcon Icon="@Icons.Material.Filled.Save" Size="Size.Small" Class="mr-1" />
+                        <strong>Quick Export (Documents Folder)</strong>
+                    </MudText>
                     
-                    <MudButton Variant="Variant.Outlined" 
-                               Color="Color.Secondary"
-                               StartIcon="@Icons.Material.Filled.DateRange"
-                               OnClick="OpenDateRangeExportDialog"
-                               Disabled="@_isExporting"
-                               FullWidth="true">
-                        Export Date Range
-                    </MudButton>
+                    <MudStack Row Spacing="2">
+                        <MudButton Variant="Variant.Filled" 
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Download"
+                                   OnClick="ExportAllEntries"
+                                   Disabled="@_isExporting"
+                                   Style="flex: 1;">
+                            @if (_isExporting)
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                <span>Exporting...</span>
+                            }
+                            else
+                            {
+                                <span>Export All Entries</span>
+                            }
+                        </MudButton>
+                        
+                        <MudButton Variant="Variant.Outlined" 
+                                   Color="Color.Secondary"
+                                   StartIcon="@Icons.Material.Filled.DateRange"
+                                   OnClick="OpenDateRangeExportDialog"
+                                   Disabled="@_isExporting"
+                                   Style="flex: 1;">
+                            Export Date Range
+                        </MudButton>
+                    </MudStack>
+                    
+                    <MudDivider Class="my-2" />
+                    
+                    <!-- Custom Location Export (File Picker) -->
+                    <MudText Typo="Typo.subtitle2" Class="mb-2">
+                        <MudIcon Icon="@Icons.Material.Filled.FolderOpen" Size="Size.Small" Class="mr-1" />
+                        <strong>Save to Custom Location</strong>
+                    </MudText>
+                    
+                    <MudStack Row Spacing="2">
+                        <MudButton Variant="Variant.Filled" 
+                                   Color="Color.Success"
+                                   StartIcon="@Icons.Material.Filled.SaveAs"
+                                   OnClick="ExportAllEntriesWithPicker"
+                                   Disabled="@_isExporting"
+                                   Style="flex: 1;">
+                            @if (_isExporting)
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                                <span>Exporting...</span>
+                            }
+                            else
+                            {
+                                <span>Save All As...</span>
+                            }
+                        </MudButton>
+                        
+                        <MudButton Variant="Variant.Outlined" 
+                                   Color="Color.Success"
+                                   StartIcon="@Icons.Material.Filled.SaveAs"
+                                   OnClick="OpenDateRangeExportWithPickerDialog"
+                                   Disabled="@_isExporting"
+                                   Style="flex: 1;">
+                            Save Range As...
+                        </MudButton>
+                    </MudStack>
                     
                     @if (!string.IsNullOrEmpty(_exportMessage))
                     {
                         <MudAlert Severity="@_exportSeverity">@_exportMessage</MudAlert>
                     }
+                    
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        <strong>💡 Tip:</strong> "Quick Export" saves to Documents folder. "Save As" lets you choose where to save!
+                    </MudAlert>
                 </MudStack>
             </MudPaper>
         </MudItem>
@@ -403,6 +451,50 @@
     <DialogActions>
         <MudButton OnClick="CancelDateRangeExport">Cancel</MudButton>
         <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="ExportDateRange" Disabled="@_isExporting">
+            @if (_isExporting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Export</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+<!-- Date Range Export with Picker Dialog -->
+<MudDialog @bind-Visible="_showDateRangeWithPickerDialog" Options="dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.DateRange" Class="mr-2" />
+            Export Date Range (Custom Location)
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudDatePicker @bind-Date="_startDate" 
+                           Label="Start Date"
+                           Variant="Variant.Outlined"
+                           MaxDate="DateTime.Today"
+                           DateFormat="dd/MM/yyyy" />
+            
+            <MudDatePicker @bind-Date="_endDate" 
+                           Label="End Date"
+                           Variant="Variant.Outlined"
+                           MaxDate="DateTime.Today"
+                           MinDate="_startDate"
+                           DateFormat="dd/MM/yyyy" />
+            
+            @if (!string.IsNullOrEmpty(_dateRangeError))
+            {
+                <MudAlert Severity="Severity.Error">@_dateRangeError</MudAlert>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="CancelDateRangeExportWithPicker">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="ExportDateRangeWithPicker" Disabled="@_isExporting">
             @if (_isExporting)
             {
                 <MudProgressCircular Size="Size.Small" Indeterminate="true" />
@@ -1351,5 +1443,137 @@
         _selectedPreset = "Default";
         OnPresetChanged("Default");
         System.Diagnostics.Debug.WriteLine("🔄 Reset to default theme");
+    }
+    
+    // ===== CUSTOM LOCATION PDF EXPORT METHODS =====
+    
+    private async Task ExportAllEntriesWithPicker()
+    {
+        try
+        {
+            _isExporting = true;
+            _exportMessage = string.Empty;
+            StateHasChanged();
+            
+            var entries = await JournalService.GetEntriesAsync(
+                DateOnly.MinValue,
+                DateOnly.FromDateTime(DateTime.Today));
+            
+            if (!entries.Any())
+            {
+                _exportMessage = "No entries to export";
+                _exportSeverity = Severity.Warning;
+                return;
+            }
+            
+            var pdfData = await PdfService.ExportAllEntriesAsync(entries);
+            var fileName = $"DailyReflection_Export_{DateTime.Now:yyyy-MM-dd_HHmmss}.pdf";
+            
+            // Use file picker for custom location
+            var filePath = await PdfService.SavePdfWithPickerAsync(pdfData, fileName);
+            
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                _exportMessage = $"✅ Exported {entries.Count} entries to: {filePath}";
+                _exportSeverity = Severity.Success;
+                System.Diagnostics.Debug.WriteLine($"✅ PDF exported (custom location): {filePath}");
+            }
+            else
+            {
+                _exportMessage = "Export cancelled or failed. Please try again.";
+                _exportSeverity = Severity.Warning;
+            }
+        }
+        catch (Exception ex)
+        {
+            _exportMessage = $"Export failed: {ex.Message}";
+            _exportSeverity = Severity.Error;
+            System.Diagnostics.Debug.WriteLine($"❌ Export error: {ex.Message}");
+        }
+        finally
+        {
+            _isExporting = false;
+            StateHasChanged();
+        }
+    }
+    
+    // Dialog control variable for date range with picker
+    private bool _showDateRangeWithPickerDialog = false;
+    
+    private void OpenDateRangeExportWithPickerDialog()
+    {
+        _showDateRangeWithPickerDialog = true;
+        _startDate = DateTime.Today.AddMonths(-1);
+        _endDate = DateTime.Today;
+        _dateRangeError = string.Empty;
+    }
+    
+    private void CancelDateRangeExportWithPicker()
+    {
+        _showDateRangeWithPickerDialog = false;
+        _startDate = null;
+        _endDate = null;
+        _dateRangeError = string.Empty;
+    }
+    
+    private async Task ExportDateRangeWithPicker()
+    {
+        try
+        {
+            _isExporting = true;
+            _dateRangeError = string.Empty;
+            StateHasChanged();
+            
+            if (!_startDate.HasValue || !_endDate.HasValue)
+            {
+                _dateRangeError = "Please select both start and end dates";
+                return;
+            }
+            
+            if (_startDate > _endDate)
+            {
+                _dateRangeError = "Start date must be before end date";
+                return;
+            }
+            
+            var start = DateOnly.FromDateTime(_startDate.Value);
+            var end = DateOnly.FromDateTime(_endDate.Value);
+            
+            var entries = await JournalService.GetEntriesAsync(start, end);
+            
+            if (!entries.Any())
+            {
+                _dateRangeError = "No entries found in selected date range";
+                return;
+            }
+            
+            var pdfData = await PdfService.ExportDateRangeAsync(start, end, entries);
+            var fileName = $"DailyReflection_Export_{start:yyyy-MM-dd}_to_{end:yyyy-MM-dd}.pdf";
+            
+            // Use file picker for custom location
+            var filePath = await PdfService.SavePdfWithPickerAsync(pdfData, fileName);
+            
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                _exportMessage = $"✅ Exported {entries.Count} entries from {start:MMM dd, yyyy} to {end:MMM dd, yyyy}. File saved to: {filePath}";
+                _exportSeverity = Severity.Success;
+                _showDateRangeWithPickerDialog = false;
+                System.Diagnostics.Debug.WriteLine($"✅ PDF exported (custom location): {filePath}");
+            }
+            else
+            {
+                _dateRangeError = "Export cancelled or failed. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _dateRangeError = $"Export failed: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine($"❌ Export error: {ex.Message}");
+        }
+        finally
+        {
+            _isExporting = false;
+            StateHasChanged();
+        }
     }
 }

@@ -23,7 +23,7 @@ else
             <div>
                 <MudText Typo="Typo.h3" Class="mb-2">
                     <MudIcon Icon="@Icons.Material.Filled.Dashboard" Class="mr-2" />
-                    ?? Your Journaling Journey
+                    Your Journaling Journey
                 </MudText>
                 <MudText Typo="Typo.body1" Color="Color.Secondary">
                     Track your progress, emotions, and writing patterns over time
@@ -59,7 +59,7 @@ else
                 <MudCard Elevation="2" Class="stat-card stat-card-fire">
                     <MudCardContent Class="text-center pa-4">
                         <MudIcon Icon="@Icons.Material.Filled.LocalFireDepartment" Size="Size.Large" Color="Color.Warning" Class="mb-2" />
-                        <MudText Typo="Typo.h3" Class="mb-1">@_currentStreak ??</MudText>
+                        <MudText Typo="Typo.h3" Class="mb-1">@_currentStreak</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">Current Streak</MudText>
                         <MudText Typo="Typo.caption" Color="Color.Tertiary">
                             Record: @_longestStreak days
@@ -103,7 +103,7 @@ else
                         <CardHeaderContent>
                             <MudText Typo="Typo.h6">
                                 <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Class="mr-2" />
-                                ?? Writing Activity Timeline
+                                Writing Activity Timeline
                             </MudText>
                         </CardHeaderContent>
                     </MudCardHeader>
@@ -143,7 +143,7 @@ else
                         <CardHeaderContent>
                             <MudText Typo="Typo.h6">
                                 <MudIcon Icon="@Icons.Material.Filled.CalendarToday" Class="mr-2" />
-                                ?? Quick Stats
+                                Quick Stats
                             </MudText>
                         </CardHeaderContent>
                     </MudCardHeader>
@@ -182,7 +182,7 @@ else
                         <CardHeaderContent>
                             <MudText Typo="Typo.h6">
                                 <MudIcon Icon="@Icons.Material.Filled.PieChart" Class="mr-2" />
-                                ?? Mood Distribution
+                                Mood Distribution
                             </MudText>
                         </CardHeaderContent>
                     </MudCardHeader>
@@ -240,7 +240,7 @@ else
                         <CardHeaderContent>
                             <MudText Typo="Typo.h6">
                                 <MudIcon Icon="@Icons.Material.Filled.History" Class="mr-2" />
-                                ?? Recent History
+                                Recent History
                             </MudText>
                         </CardHeaderContent>
                         <CardHeaderActions>
@@ -313,7 +313,7 @@ else
                             <CardHeaderContent>
                                 <MudText Typo="Typo.h6">
                                     <MudIcon Icon="@Icons.Material.Filled.LocalOffer" Class="mr-2" />
-                                    ??? Most Used Tags
+                                    Most Used Tags
                                 </MudText>
                             </CardHeaderContent>
                         </MudCardHeader>
@@ -334,50 +334,78 @@ else
                 </MudItem>
             }
 
-            <MudItem xs="12" md="@(_topTags.Any() ? 6 : 12)">
-                <MudCard Elevation="2">
-                    <MudCardHeader>
-                        <CardHeaderContent>
-                            <MudText Typo="Typo.h6">
-                                <MudIcon Icon="@Icons.Material.Filled.Insights" Class="mr-2" />
-                                ?? Your Writing Insights
-                            </MudText>
-                        </CardHeaderContent>
-                    </MudCardHeader>
-                    <MudCardContent>
-                        <MudStack Spacing="2">
-                            <MudAlert Severity="Severity.Success" Dense="true" Icon="@Icons.Material.Filled.TrendingUp">
-                                <strong>Consistency:</strong> You've written @_currentStreak consecutive days! Keep it up! ??
-                            </MudAlert>
-                            
-                            <MudAlert Severity="Severity.Info" Dense="true" Icon="@Icons.Material.Filled.CalendarToday">
-                                <strong>Activity:</strong> You write most on <strong>@_mostActiveDay</strong>
-                            </MudAlert>
-                            
-                            @if (_avgWordCount > 0)
-                            {
-                                <MudAlert Severity="Severity.Info" Dense="true" Icon="@Icons.Material.Filled.EditNote">
-                                    <strong>Writing Style:</strong> Your average entry is @_avgWordCount words
-                                </MudAlert>
-                            }
-                            
-                            @if (_totalWords > 10000)
-                            {
-                                <MudAlert Severity="Severity.Success" Dense="true" Icon="@Icons.Material.Filled.EmojiEvents">
-                                    <strong>Achievement:</strong> You've written over @(_totalWords.ToString("N0")) words! ??
-                                </MudAlert>
-                            }
-                        </MudStack>
-                    </MudCardContent>
-                </MudCard>
-            </MudItem>
+            <!-- Writing Insights Section - Conditional Rendering -->
+            @if (_topEntries.Any())
+            {
+                <MudItem xs="12" md="6">
+                    <MudCard Elevation="2">
+                        <MudCardHeader>
+                            <CardHeaderContent>
+                                <MudText Typo="Typo.h6">
+                                    <MudIcon Icon="@Icons.Material.Filled.Stars" Class="mr-2" />
+                                    Writing Insights
+                                </MudText>
+                            </CardHeaderContent>
+                        </MudCardHeader>
+                        <MudCardContent>
+                            <MudStack Spacing="3">
+                                @foreach (var entry in _topEntries.Take(3))
+                                {
+                                    <MudCard Variant="Variant.Outlined" Color="Color.Primary" Elevation="2">
+                                        <MudCardContent>
+                                            <MudText Typo="Typo.body1" Class="mb-1" Style="font-weight: 500;">
+                                                @(entry.Title ?? "Untitled Entry")
+                                            </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                @entry.Date.ToString("MMMM dd, yyyy") • @entry.WordCount words
+                                            </MudText>
+                                        </MudCardContent>
+                                    </MudCard>
+                                }
+                            </MudStack>
+
+                            <MudButton Variant="Variant.Filled" 
+                                       Color="Color.Primary"
+                                       Href="/timeline"
+                                       FullWidth="true"
+                                       Class="mt-4"
+                                       StartIcon="@Icons.Material.Filled.Insights">
+                                View All Insights
+                            </MudButton>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+            }
         </MudGrid>
 
-        <!-- Quick Actions Panel -->
+        <!-- Achievement & Milestones Section - Enhanced with Trophy Emoji and Conditional Rendering -->
+        @if (_totalWords > 10000)
+        {
+            <MudGrid Class="mb-4">
+                <MudItem xs="12">
+                    <MudCard Elevation="2">
+                        <MudCardContent Class="text-center pa-4">
+                            <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Large" Color="Color.Warning" Class="mb-2" />
+                            <MudText Typo="Typo.h5" Class="mb-1" Style="font-weight: 500;">
+                                ?? Congratulations! ??
+                            </MudText>
+                            <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-1">
+                                You've written over @(_totalWords.ToString("N0")) words! That's amazing progress!
+                            </MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Tertiary">
+                                Keep up the great work and continue to express yourself!
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+        }
+
+        <!-- Quick Actions -->
         <MudPaper Elevation="2" Class="pa-4">
             <MudText Typo="Typo.h6" Class="mb-3">
                 <MudIcon Icon="@Icons.Material.Filled.Bolt" Class="mr-2" />
-                ? Quick Actions
+                Quick Actions
             </MudText>
             <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
                 <MudButton Variant="Variant.Filled" 
@@ -414,7 +442,7 @@ else
     // Helper class for weekly activity
     public class WeeklyActivity
     {
-        public string WeekLabel { get; set; }
+        public string WeekLabel { get; set; } = string.Empty;
         public int EntryCount { get; set; }
         public int WordCount { get; set; }
     }
@@ -422,22 +450,23 @@ else
     private bool _isLoading = true;
     private int _totalEntries = 0;
     private int _currentStreak = 0;
+    private int _longestStreak = 0;
     private string _mostCommonMood = "Happy";
     private int _avgWordCount = 0;
     private int _totalMoodCount = 0;
-    
-    private Dictionary<string, int> _moodStats = new();
-    private List<JournalEntry> _recentEntries = new();
-    private Dictionary<string, int> _topTags = new();
-
-    private int _selectedDays = 30; // Default to 30 days
-    private int _longestStreak = 0;
     private long _totalWords = 0;
     private int _entriesThisWeek = 0;
     private int _entriesThisMonth = 0;
     private int _entriesThisYear = 0;
     private string _mostActiveDay = "N/A";
+    
+    private Dictionary<string, int> _moodStats = new();
+    private List<JournalEntry> _recentEntries = new();
+    private List<JournalEntry> _topEntries = new();
+    private Dictionary<string, int> _topTags = new();
     private List<WeeklyActivity> _weeklyActivity = new();
+
+    private int _selectedDays = 30; // Default to 30 days
 
     protected override async Task OnInitializedAsync()
     {
@@ -507,6 +536,9 @@ else
             
             // Get top tags
             _topTags = GetTopTags();
+            
+            // Get top entries (by word count)
+            _topEntries = _recentEntries.OrderByDescending(e => e.WordCount).Take(3).ToList();
         }
         catch (Exception ex)
         {
@@ -688,6 +720,7 @@ else
     .dashboard-container {
         max-width: 1400px;
         margin: 0 auto;
+        padding: 1rem;
     }
 
     .dashboard-header {

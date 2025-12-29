@@ -106,14 +106,18 @@ else
                               Placeholder="work, family, health..."
                               HelperText="Comma-separated tags for easy filtering" />
 
-                <MudText Typo="Typo.h6">Write your thoughts (Markdown supported)</MudText>
+                <MudText Typo="Typo.h6">Write your thoughts</MudText>
+                
+                <!-- ⭐ NEW: Markdown Formatting Toolbar -->
+                <MarkdownToolbar @bind-Content="content" TextAreaId="content-textarea" />
                 
                 <MudTextField @bind-Value="content" 
                               Label="Your thoughts..."
                               Variant="Variant.Outlined"
                               Lines="12"
-                              Placeholder="Start writing your thoughts here...&#10;&#10;You can use markdown formatting:&#10;**bold**, *italic*, # headings, etc."
-                              HelperText="@wordCountText" />
+                              Placeholder="Start writing your thoughts here... Use the toolbar above for formatting!"
+                              HelperText="@wordCountText"
+                              id="content-textarea" />
 
                 <MudExpansionPanels>
                     <MudExpansionPanel Text="Live Preview" Icon="@Icons.Material.Filled.Preview">
