@@ -318,7 +318,7 @@
     </MudGrid>
 </MudContainer>
 
-<!-- Change PIN Dialog -->
+<!-- Change PIN Dialog with Eye Icons -->
 <MudDialog @bind-Visible="showChangePinDialog" Options="dialogOptions">
     <TitleContent>
         <MudText Typo="Typo.h6">
@@ -327,25 +327,40 @@
         </MudText>
     </TitleContent>
     <DialogContent>
+        <!-- Current PIN with Eye Icon -->
         <MudTextField @bind-Value="oldPin" 
                       Label="Current PIN"
-                      InputType="InputType.Password"
+                      InputType="@_oldPinInputType"
                       Variant="Variant.Outlined"
                       MaxLength="4"
-                      Class="mb-3" />
+                      Class="mb-3"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@_oldPinIcon"
+                      OnAdornmentClick="ToggleOldPinVisibility"
+                      AdornmentAriaLabel="Toggle PIN visibility" />
         
+        <!-- New PIN with Eye Icon -->
         <MudTextField @bind-Value="newPin" 
                       Label="New PIN (4 digits)"
-                      InputType="InputType.Password"
+                      InputType="@_newPinInputType"
                       Variant="Variant.Outlined"
                       MaxLength="4"
-                      Class="mb-3" />
+                      Class="mb-3"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@_newPinIcon"
+                      OnAdornmentClick="ToggleNewPinVisibility"
+                      AdornmentAriaLabel="Toggle PIN visibility" />
         
+        <!-- Confirm PIN with Eye Icon -->
         <MudTextField @bind-Value="confirmNewPin" 
                       Label="Confirm New PIN"
-                      InputType="InputType.Password"
+                      InputType="@_confirmPinInputType"
                       Variant="Variant.Outlined"
-                      MaxLength="4" />
+                      MaxLength="4"
+                      Adornment="Adornment.End"
+                      AdornmentIcon="@_confirmPinIcon"
+                      OnAdornmentClick="ToggleConfirmPinVisibility"
+                      AdornmentAriaLabel="Toggle PIN visibility" />
 
         @if (!string.IsNullOrEmpty(changePinError))
         {
@@ -816,6 +831,19 @@
     private string changePinSuccess = string.Empty;
     private bool isChangingPin = false;
 
+    // ⭐ NEW: Password visibility toggles for Change PIN dialog
+    private bool _oldPinVisible = false;
+    private bool _newPinVisible = false;
+    private bool _confirmPinVisible = false;
+    
+    private InputType _oldPinInputType => _oldPinVisible ? InputType.Text : InputType.Password;
+    private InputType _newPinInputType => _newPinVisible ? InputType.Text : InputType.Password;
+    private InputType _confirmPinInputType => _confirmPinVisible ? InputType.Text : InputType.Password;
+    
+    private string _oldPinIcon => _oldPinVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
+    private string _newPinIcon => _newPinVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
+    private string _confirmPinIcon => _confirmPinVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
+
     // Reset credentials dialog
     private bool showResetDialog = false;
     private string confirmationText = string.Empty;
@@ -904,6 +932,22 @@
         ThemeService.OnThemeChanged -= OnThemeServiceChanged;
     }
 
+    // ⭐ NEW: Toggle methods for password visibility
+    private void ToggleOldPinVisibility()
+    {
+        _oldPinVisible = !_oldPinVisible;
+    }
+
+    private void ToggleNewPinVisibility()
+    {
+        _newPinVisible = !_newPinVisible;
+    }
+
+    private void ToggleConfirmPinVisibility()
+    {
+        _confirmPinVisible = !_confirmPinVisible;
+    }
+
     private void OpenChangePinDialog()
     {
         showChangePinDialog = true;
@@ -912,6 +956,11 @@
         confirmNewPin = string.Empty;
         changePinError = string.Empty;
         changePinSuccess = string.Empty;
+        
+        // Reset visibility states
+        _oldPinVisible = false;
+        _newPinVisible = false;
+        _confirmPinVisible = false;
     }
 
     private void CancelChangePin()
@@ -922,6 +971,11 @@
         confirmNewPin = string.Empty;
         changePinError = string.Empty;
         changePinSuccess = string.Empty;
+        
+        // Reset visibility states
+        _oldPinVisible = false;
+        _newPinVisible = false;
+        _confirmPinVisible = false;
     }
 
     private async Task ConfirmChangePin()
@@ -974,6 +1028,11 @@
                 oldPin = string.Empty;
                 newPin = string.Empty;
                 confirmNewPin = string.Empty;
+                
+                // Reset visibility states
+                _oldPinVisible = false;
+                _newPinVisible = false;
+                _confirmPinVisible = false;
             }
             else
             {
