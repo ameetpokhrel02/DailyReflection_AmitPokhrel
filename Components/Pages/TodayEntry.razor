@@ -155,6 +155,24 @@ else
                         Cancel
                     </MudButton>
                     
+                    @if (hasExistingEntry)
+                    {
+                        <MudButton Variant="Variant.Outlined" 
+                                   Color="Color.Error"
+                                   OnClick="ConfirmDelete"
+                                   Disabled="@isDeleting"
+                                   StartIcon="@Icons.Material.Filled.Delete">
+                            @if (isDeleting)
+                            {
+                                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                            }
+                            else
+                            {
+                                <span>Delete Entry</span>
+                            }
+                        </MudButton>
+                    }
+                    
                     <MudButton Variant="Variant.Filled" 
                                Color="Color.Primary"
                                OnClick="SaveEntry"
@@ -177,6 +195,47 @@ else
     </MudContainer>
 }
 
+<!-- Delete Confirmation Dialog -->
+<MudDialog @bind-Visible="showDeleteDialog" Options="new DialogOptions{MaxWidth=MaxWidth.ExtraSmall,FullWidth=true}">
+    <TitleContent>
+        <MudText Typo="Typo.h6"><MudIcon Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Class="mr-2" />Delete Entry</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText Typo="Typo.body1" Class="mb-2">Are you sure you want to delete today's entry? You can recover it from Trash within 30 seconds.</MudText>
+        @if (!string.IsNullOrEmpty(deleteError))
+        {
+            <MudAlert Severity="Severity.Error">@deleteError</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => showDeleteDialog = false">Cancel</MudButton>
+        <MudButton Color="Color.Error" Variant="Variant.Filled" OnClick="ExecuteDelete" Disabled="@isDeleting">
+            @if (isDeleting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+            }
+            else
+            {
+                <span>Delete</span>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@* Undo/Trash Banner *@
+@if (showUndoBanner)
+{
+    <div class="undo-banner">
+        <MudPaper Elevation="4" Class="pa-3 mt-4" Style="display:flex;align-items:center;justify-content:space-between;">
+            <MudText Typo="Typo.body1">Entry moved to Trash — <em>You can undo this action.</em></MudText>
+            <div>
+                <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="UndoDelete">Undo</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="NavigateAfterDelete">Close</MudButton>
+            </div>
+        </MudPaper>
+    </div>
+}
+
 @code {
     private string title = string.Empty;
     private string content = string.Empty;
@@ -191,6 +250,17 @@ else
     private bool isSaving = false;
     private bool isLoading = true;
     private bool hasError = false;
+
+    // Delete related
+    private bool showDeleteDialog = false;
+    private bool isDeleting = false;
+    private string deleteError = string.Empty;
+
+    // Undo/Trash
+    private bool showUndoBanner = false;
+    private DateOnly? deletedDate = null;
+    private CancellationTokenSource? _undoCts;
+    private int _undoTimeoutMs = 30000; // 30 seconds to undo
 
     protected override async Task OnInitializedAsync()
     {
@@ -333,6 +403,115 @@ else
     }
 
     private string wordCountText => $"{GetWordCount()} words";
+
+    // ===== Delete logic =====
+    private void ConfirmDelete()
+    {
+        deleteError = string.Empty;
+        showDeleteDialog = true;
+    }
+
+    private async Task ExecuteDelete()
+    {
+        try
+        {
+            isDeleting = true;
+            deleteError = string.Empty;
+            StateHasChanged();
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            await JournalService.DeleteEntryAsync(today);
+
+            System.Diagnostics.Debug.WriteLine("🗑️ Entry soft-deleted (moved to Trash)");
+
+            // Keep track for undo
+            deletedDate = today;
+            showDeleteDialog = false;
+            hasExistingEntry = false;
+            title = string.Empty;
+            content = string.Empty;
+            primaryMood = "Neutral";
+            secondaryMood1 = null;
+            secondaryMood2 = null;
+            tags = string.Empty;
+            successMessage = "Entry moved to Trash. You can undo this action.";
+
+            // Show undo banner and start timeout
+            showUndoBanner = true;
+            _undoCts?.Cancel();
+            _undoCts = new CancellationTokenSource();
+            var token = _undoCts.Token;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(_undoTimeoutMs, token);
+                    if (!token.IsCancellationRequested)
+                    {
+                        // Timeout expired - navigate home or refresh
+                        showUndoBanner = false;
+                        await InvokeAsync(StateHasChanged);
+                        await Task.Delay(300);
+                        Navigation.NavigateTo("/");
+                    }
+                }
+                catch (TaskCanceledException)
+                {
+                    // ignored
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"❌ Error deleting entry: {ex.Message}");
+            deleteError = $"Failed to delete entry: {ex.Message}";
+        }
+        finally
+        {
+            isDeleting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task UndoDelete()
+    {
+        if (!deletedDate.HasValue)
+            return;
+
+        try
+        {
+            _undoCts?.Cancel();
+            var restored = await JournalService.RestoreEntryAsync(deletedDate.Value);
+            if (restored)
+            {
+                // reload entry
+                await LoadEntry();
+                showUndoBanner = false;
+                successMessage = "Entry restored.";
+            }
+            else
+            {
+                deleteError = "Failed to restore entry.";
+            }
+        }
+        catch (Exception ex)
+        {
+            deleteError = $"Error restoring entry: {ex.Message}";
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    private void NavigateAfterDelete()
+    {
+        // User clicked Close on banner - cancel undo timer and navigate
+        _undoCts?.Cancel();
+        showUndoBanner = false;
+        Navigation.NavigateTo("/");
+    }
 }
 
 <style>
@@ -372,5 +551,15 @@ else
 
     .markdown-preview em {
         font-style: italic;
+    }
+
+    .undo-banner {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 24px;
+        width: 90%;
+        max-width: 720px;
+        z-index: 1200;
     }
 </style>

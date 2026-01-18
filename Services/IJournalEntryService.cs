@@ -14,6 +14,12 @@ public interface IJournalEntryService
     Task AddOrUpdateEntryAsync(JournalEntry entry);
     Task DeleteEntryAsync(DateOnly date);
     
+    // Restore soft-deleted entry
+    Task<bool> RestoreEntryAsync(DateOnly date);
+    
+    // Event fired when entries change (create/update/delete/restore)
+    event Action? EntriesChanged;
+    
     // Search functionality
     Task<List<JournalEntry>> SearchEntriesAsync(string searchTerm);
     
